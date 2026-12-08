@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <title>TOWER RUSH — ZERO CASINO</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #17171b;
+      --line: #303036;
+      --text: #f5f4f6;
+      --muted: #9a99a1;
+      --gold: #ffd347;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --camera-transition-duration: 750ms;
+      --block-landing-duration: 400ms;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(97, 150, 173, 0.1), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ffe27b;
+      outline-offset: 3px;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .app {
+      width: min(100%, 1360px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 16px calc(12px + var(--safe-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .back-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #19191e;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-badge {
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 211, 71, 0.3);
+      border-radius: 20px;
+      background: rgba(255, 211, 71, 0.09);
+      color: #ffe27b;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .balance {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      color: #ffd26e;
+      font-size: 16px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 11px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 950;
+      letter-spacing: -0.045em;
+    }
+
+    .game-title span {
+      color: #55c5ff;
+    }
+
+    .demo-note {
+      margin: 0;
+      color: #aaa9b0;
+      font-size: 10px;
+      text-align: right;
+    }
+
+    .game-field {
+      position: relative;
+      height: clamp(500px, 82vh, 760px);
+      max-height: 760px;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #65c8f7 0%, #c9efff 100%);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+    }
+
+    .city-background {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      background: url("city_bg.jpg") center bottom / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, #000 68%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, #000 68%, #000 100%);
+      pointer-events: none;
+      transform: translateY(var(--camera-offset, 0px));
+      transition: transform var(--camera-transition-duration) cubic-bezier(0.2, 0.65, 0.3, 1);
+    }
+
+    .sky-clouds {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 54%, transparent 78%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 54%, transparent 78%);
+    }
+
+    .sky-clouds::before {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 72px 20px at 50% 66%, rgba(255, 255, 255, 0.42) 0 55%, transparent 60%),
+        radial-gradient(ellipse 34px 22px at 38% 58%, rgba(255, 255, 255, 0.42) 0 55%, transparent 61%),
+        radial-gradient(ellipse 38px 23px at 63% 57%, rgba(255, 255, 255, 0.42) 0 55%, transparent 61%),
+        radial-gradient(ellipse 58px 17px at 50% 66%, rgba(255, 255, 255, 0.3) 0 55%, transparent 60%);
+      background-position: 0 0, 0 0, 0 0, 145px 105px;
+      background-repeat: repeat;
+      background-size: 320px 205px, 320px 205px, 320px 205px, 410px 265px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .sky-cloud {
+      position: absolute;
+      left: -190px;
+      width: 150px;
+      height: 54px;
+      opacity: 0.78;
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.92) 0 36%, transparent 38%),
+        radial-gradient(ellipse at 27% 68%, rgba(255, 255, 255, 0.88) 0 25%, transparent 27%),
+        radial-gradient(ellipse at 71% 67%, rgba(255, 255, 255, 0.84) 0 28%, transparent 30%);
+      animation: cloud-drift 55s linear infinite;
+    }
+
+    .sky-cloud:nth-child(1) {
+      top: 11%;
+      transform: scale(0.85);
+    }
+
+    .sky-cloud:nth-child(2) {
+      top: 27%;
+      animation-duration: 70s;
+      animation-delay: -35s;
+      transform: scale(1.15);
+    }
+
+    .sky-cloud:nth-child(3) {
+      top: 43%;
+      animation-duration: 62s;
+      animation-delay: -19s;
+      transform: scale(0.68);
+    }
+
+    @keyframes cloud-drift {
+      from {
+        translate: 0;
+      }
+
+      to {
+        translate: calc(100vw + 420px);
+      }
+    }
+
+    .field-logo {
+      position: absolute;
+      z-index: 2;
+      top: 15px;
+      left: 17px;
+      color: #ffce37;
+      font-size: clamp(19px, 4vw, 29px);
+      font-weight: 1000;
+      line-height: 0.84;
+      letter-spacing: -0.07em;
+      text-shadow: 2px 3px 0 #252138, 4px 5px 0 #178ac3, -2px -2px 0 #fff0a0;
+      transform: rotate(-4deg);
+    }
+
+    .game-hud {
+      position: absolute;
+      z-index: 4;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 7px;
+    }
+
+    .tower-container {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      min-width: 67px;
+      padding: 7px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(28, 54, 59, 0.76), rgba(17, 32, 38, 0.72));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 8px rgba(0, 0, 0, 0.2);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 850;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(5px);
+    }
+
+    .tower-block {
+      position: absolute;
+      z-index: 6;
+      width: min(240px, calc(100% - 16px));
+      height: auto;
+      aspect-ratio: 1;
+      background: transparent;
+      transition: top var(--camera-transition-duration) cubic-bezier(0.2, 0.65, 0.3, 1);
+    }
+
+    .tower-block img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: translateY(8%);
+    }
+
+    .tower-base {
+      position: absolute;
+      z-index: 3;
+      bottom: 0;
+      left: 50%;
+      width: min(260px, calc(100% - 16px));
+      height: var(--shop-height, 226px);
+      overflow: hidden;
+      transform: translateX(-50%);
+      transition: bottom var(--camera-transition-duration) cubic-bezier(0.2, 0.65, 0.3, 1);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .tower-base img {
+      position: absolute;
+      top: -7.5%;
+      left: 50%;
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      transform: translateX(-50%);
+    }
+
+    .tower-block.is-moving {
+      z-index: 7;
+      animation: crane-hover 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes crane-hover {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(7px);
+      }
+    }
+
+    .tower-block.is-dropping {
+      transition: top var(--block-landing-duration) cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .tower-block.is-falling {
+      z-index: 8;
+      transition: top 650ms cubic-bezier(0.48, 0.02, 0.82, 0.42);
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 100;
+      bottom: 0;
+      left: 50%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(170px, 0.92fr);
+      gap: 11px;
+      width: min(calc(100% - 32px), 650px);
+      margin: 0;
+      padding: 12px 12px calc(12px + var(--safe-bottom));
+      border: 1px solid #3b3a3f;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #303034, #18181c);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      transform: translateX(-50%);
+    }
+
+    .control-left {
+      display: grid;
+      grid-template-rows: 44px 43px auto;
+      gap: 8px;
+    }
+
+    .bet-control {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 38px;
+      align-items: center;
+      gap: 5px;
+      padding: 4px;
+      border: 1px solid #55545a;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #161619, #36363a);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .step-button {
+      width: 32px;
+      height: 32px;
+      justify-self: center;
+      border: 1px solid #4b4b50;
+      border-radius: 50%;
+      background: linear-gradient(#505055, #29292d);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .bet-input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .bet-input:focus-visible {
+      outline: 1px solid #ffe27b;
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+
+    .quick-bets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .quick-button {
+      min-height: 42px;
+      border: 1px solid rgba(113, 185, 255, 0.62);
+      border-radius: 9px;
+      background: linear-gradient(180deg, #3589ed, #1454a8);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 5px rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    .build-button {
+      position: relative;
+      min-height: 96px;
+      overflow: hidden;
+      border: 2px solid #ffdc61;
+      border-radius: 11px;
+      background:
+        repeating-linear-gradient(125deg, transparent 0 15px, rgba(24, 21, 17, 0.98) 15px 22px, transparent 22px 37px) top / 100% 11px no-repeat,
+        repeating-linear-gradient(125deg, transparent 0 15px, rgba(24, 21, 17, 0.98) 15px 22px, transparent 22px 37px) bottom / 100% 11px no-repeat,
+        linear-gradient(180deg, #ffd84c, #f5a719);
+      box-shadow: inset 0 0 0 2px rgba(255, 243, 167, 0.28), 0 5px 12px rgba(0, 0, 0, 0.36);
+      color: #fff;
+      font-size: clamp(19px, 4vw, 24px);
+      font-weight: 1000;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 2px rgba(91, 48, 0, 0.6);
+      cursor: pointer;
+    }
+
+    .build-button::before,
+    .build-button::after {
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff0b0;
+      box-shadow: 0 0 4px #ad6512;
+      content: "";
+      transform: translateY(-50%);
+    }
+
+    .build-button::before { left: 7px; }
+    .build-button::after { right: 7px; }
+
+    .build-button:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .build-button:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .build-button:disabled,
+    .quick-button:disabled,
+    .step-button:disabled,
+    .bet-input:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .continue-button {
+      grid-column: 1 / -1;
+      min-height: 40px;
+      border: 1px solid rgba(122, 194, 255, 0.48);
+      border-radius: 10px;
+      background: linear-gradient(135deg, #235c88, #173b58);
+      color: #e7f5ff;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .continue-button[hidden] {
+      display: none;
+    }
+
+    .status-line {
+      min-height: 17px;
+      margin: 9px 3px 0;
+      color: #b6b5bd;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .popup {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(7px);
+    }
+
+    .popup[hidden] {
+      display: none;
+    }
+
+    .popup-card {
+      width: min(100%, 360px);
+      padding: 25px 22px 21px;
+      border: 1px solid rgba(255, 211, 71, 0.38);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #25252a, #141418);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.58);
+      text-align: center;
+      animation: popup-appear 220ms ease-out;
+    }
+
+    @keyframes popup-appear {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popup-icon {
+      margin-bottom: 9px;
+      font-size: 39px;
+      line-height: 1;
+    }
+
+    .popup-title {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 950;
+    }
+
+    .popup-message {
+      margin: 0 0 19px;
+      color: #c1c0c7;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .popup-action {
+      width: 100%;
+      min-height: 45px;
+      border: 1px solid #f6d766;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffdc60, #e99b1c);
+      color: #251709;
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .controls {
+        grid-template-columns: minmax(0, 1fr) minmax(125px, 0.76fr);
+        gap: 8px;
+        padding: 9px;
+      }
+
+      .build-button {
+        min-height: 95px;
+        font-size: 18px;
+      }
+
+      .control-left {
+        grid-template-rows: 42px 42px auto;
+        gap: 7px;
+      }
+
+      .quick-button {
+        font-size: 11px;
+      }
+
+      .demo-note {
+        max-width: 145px;
+        font-size: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back-button" href="index.html" aria-label="Назад в казино">
+        <span aria-hidden="true">‹</span> Назад
+      </a>
+      <div class="header-right">
+        <span class="demo-badge">ДЕМО</span>
+        <div class="balance" aria-label="Условный демо-баланс">
+          <span class="balance-coin" aria-hidden="true">₽</span>
+          <span id="balanceValue">1 000</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-heading">
+      <h1 class="game-title"><span>TOWER</span> RUSH</h1>
+      <p class="demo-note">Демо-режим: баланс условный,<br>начислений нет</p>
+    </div>
+
+    <section class="game-field" id="gameField" aria-label="Игровое поле Tower Rush">
+      <div class="city-background" aria-hidden="true"></div>
+      <div class="sky-clouds" aria-hidden="true">
+        <span class="sky-cloud"></span>
+        <span class="sky-cloud"></span>
+        <span class="sky-cloud"></span>
+      </div>
+      <div class="field-logo" aria-hidden="true">TOWER<br>RUSH</div>
+      <div class="game-hud" aria-live="polite">
+        <div class="hud-pill">ЭТАЖ<br><span id="floorValue">0</span></div>
+        <div class="hud-pill">МНОЖИТЕЛЬ<br><span id="multiplierValue">x1.00</span></div>
+      </div>
+      <div class="tower-base" id="towerBase" aria-hidden="true"></div>
+      <div class="tower-container" id="towerContainer">
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Управление ставкой и игрой">
+      <div class="control-left">
+        <div class="bet-control">
+          <button class="step-button" id="decreaseBet" type="button" aria-label="Уменьшить ставку">−</button>
+          <input class="bet-input" id="betInput" type="number" min="1" step="1" value="10" inputmode="decimal" aria-label="Ставка в рублях">
+          <button class="step-button" id="increaseBet" type="button" aria-label="Увеличить ставку">+</button>
+        </div>
+        <div class="quick-bets">
+          <button class="quick-button" id="allInButton" type="button">ALL IN</button>
+          <button class="quick-button" id="doubleBetButton" type="button">x2</button>
+        </div>
+        <div class="hud-pill" aria-live="polite">ВЫИГРЫШ<br><span id="payoutValue">0 ₽</span></div>
+      </div>
+      <button class="build-button" id="buildButton" type="button">BUILD</button>
+      <button class="continue-button" id="continueButton" type="button" hidden>Следующий блок</button>
+    </section>
+    <p class="status-line" id="statusLine" role="status" aria-live="polite">Попади блоком на башню и строй выше.</p>
+  </main>
+
+  <div class="popup" id="resultPopup" hidden>
+    <section class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupMessage">
+      <div class="popup-icon" id="popupIcon" aria-hidden="true">🏗️</div>
+      <h2 class="popup-title" id="popupTitle"></h2>
+      <p class="popup-message" id="popupMessage"></p>
+      <button class="popup-action" id="popupAction" type="button">Новый раунд</button>
+    </section>
+  </div>
+
+  <script>
+    const DEMO_MODE = localStorage.getItem("isDemo") === "true";
+    const currency = localStorage.getItem("currentCurrency") || "RUB";
+    const rate = Number(localStorage.getItem("currentRate")) || 1;
+    const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
+    const STARTING_BALANCE = 1000;
+    const HOUSE_IMAGE_SIZE = 240;
+    const BLOCK_HEIGHT_RATIO = 0.54;
+    const SWING_AMPLITUDE = 14;
+    const MOVING_BLOCK_TOP = 10;
+    const BLOCK_LANDING_DURATION_MS = 400;
+    const GROUND_LINE_RATIO = 0.82;
+    const CAMERA_START_FLOOR_COUNT = 4;
+    const SHOP_WIDTH_EXTRA = 20;
+    const SHOP_CONTENT_ASPECT_RATIO = 2.08;
+    const MULTIPLIER_STEP = 0.25;
+    const MAX_BET = 1000000;
+
+    const gameField = document.getElementById("gameField");
+    const towerContainer = document.getElementById("towerContainer");
+    const towerBase = document.getElementById("towerBase");
+    const balanceValue = document.getElementById("balanceValue");
+    const betInput = document.getElementById("betInput");
+    const buildButton = document.getElementById("buildButton");
+    const continueButton = document.getElementById("continueButton");
+    const floorValue = document.getElementById("floorValue");
+    const multiplierValue = document.getElementById("multiplierValue");
+    const payoutValue = document.getElementById("payoutValue");
+    const statusLine = document.getElementById("statusLine");
+    const resultPopup = document.getElementById("resultPopup");
+    const popupIcon = document.getElementById("popupIcon");
+    const popupTitle = document.getElementById("popupTitle");
+    const popupMessage = document.getElementById("popupMessage");
+    const popupAction = document.getElementById("popupAction");
+    const cityBackground = new Image();
+
+    function readDemoBalance() {
+      const savedBalance = localStorage.getItem("demoBalance");
+      if (savedBalance === null) {
+        localStorage.setItem("demoBalance", "10000");
+        return 10000;
+      }
+      const parsedBalance = Number(savedBalance);
+      if (!Number.isFinite(parsedBalance) || parsedBalance < 0) {
+        throw new TypeError("В localStorage сохранён некорректный демо-баланс.");
+      }
+      return parsedBalance;
+    }
+
+    let balance = DEMO_MODE ? readDemoBalance() : STARTING_BALANCE;
+    let stake = 10;
+    let placedBlocks = [];
+    let movingBlock = null;
+    let movingX = 0;
+    let swingOriginX = 0;
+    let movementSpeed = 155;
+    let baseGroundY = 0;
+    let cameraOffset = 0;
+    let animationFrame = 0;
+    let previousFrameTime = 0;
+    let gameState = "idle";
+    let roundStake = 0;
+    let multiplier = 1;
+    let popupReturnFocus = null;
+
+    function displayCurrencySymbol() {
+      return DEMO_MODE ? currencySymbol : "₽";
+    }
+
+    function displayCurrencyName() {
+      if (!DEMO_MODE || currency === "RUB") return "рублях";
+      return currency === "USD" ? "долларах" : "евро";
+    }
+
+    function toRubles(amount) {
+      return amount * (DEMO_MODE ? rate : 1);
+    }
+
+    function fromRubles(amount) {
+      return amount / (DEMO_MODE ? rate : 1);
+    }
+
+    function formatRubles(amount) {
+      return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(amount);
+    }
+
+    function updateBalance() {
+      balanceValue.textContent = formatRubles(balance);
+      document.querySelector(".balance-coin").textContent = displayCurrencySymbol();
+      if (DEMO_MODE) localStorage.setItem("demoBalance", String(balance));
+    }
+
+    function updateHud() {
+      floorValue.textContent = String(placedBlocks.length);
+      multiplierValue.textContent = `x${multiplier.toFixed(2)}`;
+      const payout = fromRubles(toRubles(roundStake) * multiplier);
+      payoutValue.textContent = `${formatRubles(payout)} ${displayCurrencySymbol()}`;
+    }
+
+    function setStatus(message) {
+      statusLine.textContent = message;
+    }
+
+    function setBetControlsDisabled(disabled) {
+      betInput.disabled = disabled;
+      document.getElementById("decreaseBet").disabled = disabled;
+      document.getElementById("increaseBet").disabled = disabled;
+      document.getElementById("allInButton").disabled = disabled;
+      document.getElementById("doubleBetButton").disabled = disabled;
+    }
+
+    function getBlockWidth() {
+      return Math.min(HOUSE_IMAGE_SIZE, Math.max(0, gameField.clientWidth - 16));
+    }
+
+    function getBlockHeight() {
+      return getBlockWidth();
+    }
+
+    function getMovingBlockTop() {
+      return Math.min(
+        MOVING_BLOCK_TOP,
+        Math.max(0, gameField.clientHeight - getBlockHeight())
+      );
+    }
+
+    function getShopWidth() {
+      return Math.min(HOUSE_IMAGE_SIZE + SHOP_WIDTH_EXTRA, Math.max(0, gameField.clientWidth - 16));
+    }
+
+    function getShopHeight() {
+      return getShopWidth() / SHOP_CONTENT_ASPECT_RATIO;
+    }
+
+    function getBlockStep() {
+      return getBlockHeight() * BLOCK_HEIGHT_RATIO;
+    }
+
+    function getTargetX() {
+      const topBlock = placedBlocks[placedBlocks.length - 1];
+      return topBlock ? Number(topBlock.dataset.left) : (gameField.clientWidth - getBlockWidth()) / 2;
+    }
+
+    function getBlockTop(level) {
+      return getGroundY() - getShopHeight() - getBlockHeight() - getBlockStep() * level;
+    }
+
+    function getGroundY() {
+      return baseGroundY || gameField.clientHeight;
+    }
+
+    function updateGroundPosition() {
+      towerBase.style.width = `${getShopWidth()}px`;
+      towerBase.style.setProperty("--shop-height", `${getShopHeight()}px`);
+      if (!cityBackground.complete || !cityBackground.naturalWidth) {
+        baseGroundY = gameField.clientHeight * GROUND_LINE_RATIO;
+      } else {
+        const scale = Math.max(
+          gameField.clientWidth / cityBackground.naturalWidth,
+          gameField.clientHeight / cityBackground.naturalHeight
+        );
+        const renderedHeight = cityBackground.naturalHeight * scale;
+        const cropTop = renderedHeight - gameField.clientHeight;
+        baseGroundY = Math.min(
+          gameField.clientHeight,
+          Math.max(0, cityBackground.naturalHeight * GROUND_LINE_RATIO * scale - cropTop)
+        );
+      }
+      gameField.style.setProperty("--ground-y", `${baseGroundY}px`);
+      updateCameraPosition();
+    }
+
+    function updateCameraPosition() {
+      if (placedBlocks.length >= CAMERA_START_FLOOR_COUNT) {
+        const topLevel = placedBlocks.length - 1;
+        const unscrolledTop = baseGroundY - getShopHeight() - getBlockHeight() - getBlockStep() * topLevel;
+        const cameraTargetY = gameField.clientHeight * 0.5;
+        cameraOffset = unscrolledTop < cameraTargetY
+          ? Math.max(0, cameraTargetY - unscrolledTop)
+          : 0;
+      } else {
+        cameraOffset = 0;
+      }
+      gameField.style.setProperty("--camera-offset", `${cameraOffset}px`);
+      towerBase.style.bottom = `${gameField.clientHeight - baseGroundY - cameraOffset}px`;
+
+      placedBlocks.forEach((block, index) => {
+        const left = Math.min(
+          Math.max(0, gameField.clientWidth - getBlockWidth()),
+          Math.max(0, Number(block.dataset.left) || 0)
+        );
+        block.dataset.left = String(left);
+        block.style.left = `${left}px`;
+        block.style.top = `${getBlockTop(index) + cameraOffset}px`;
+      });
+
+      if (movingBlock && gameState === "moving") {
+        movingX = Math.min(movingX, Math.max(0, gameField.clientWidth - getBlockWidth()));
+        movingBlock.style.left = `${movingX}px`;
+        movingBlock.style.top = `${getMovingBlockTop()}px`;
+      }
+    }
+
+    function createBlock(className = "") {
+      const block = document.createElement("div");
+      block.className = `tower-block ${className}`.trim();
+      block.setAttribute("aria-hidden", "true");
+      const image = document.createElement("img");
+      image.src = "house.png";
+      image.alt = "";
+      image.draggable = false;
+      block.append(image);
+      gameField.append(block);
+      return block;
+    }
+
+    function animateBlockToTop(block, top, className) {
+      const currentTop = getComputedStyle(block).top;
+      block.style.transition = "none";
+      block.style.top = currentTop;
+      void block.offsetHeight;
+      block.classList.add(className);
+      block.style.removeProperty("transition");
+      block.style.top = `${top}px`;
+    }
+
+    function placeMovingBlock() {
+      movingBlock = createBlock("is-moving");
+      movingBlock.style.top = `${getMovingBlockTop()}px`;
+      movingBlock.style.left = `${movingX}px`;
+    }
+
+    function startMovement() {
+      const maxX = Math.max(0, gameField.clientWidth - getBlockWidth());
+      swingOriginX = Math.min(maxX, Math.max(0, getTargetX()));
+      movingX = swingOriginX;
+      movingBlock.style.left = `${movingX}px`;
+      previousFrameTime = 0;
+      gameState = "moving";
+      buildButton.textContent = "BUILD";
+      buildButton.disabled = false;
+      continueButton.hidden = true;
+      setStatus("Нажми BUILD, когда блок окажется над башней.");
+      animationFrame = window.requestAnimationFrame(moveBlock);
+    }
+
+    function moveBlock(timestamp) {
+      if (gameState !== "moving" || !movingBlock) return;
+      if (!previousFrameTime) previousFrameTime = timestamp;
+
+      previousFrameTime = timestamp;
+      const maxX = Math.max(0, gameField.clientWidth - getBlockWidth());
+      const amplitude = Math.min(SWING_AMPLITUDE, swingOriginX, maxX - swingOriginX);
+      const swingRate = 2 + (movementSpeed - 155) / 500;
+      movingX = swingOriginX + Math.sin(timestamp / 1000 * swingRate) * amplitude;
+
+      movingBlock.style.left = `${movingX}px`;
+      animationFrame = window.requestAnimationFrame(moveBlock);
+    }
+
+    function setPrimaryAction(action) {
+      buildButton.textContent = action === "cashout" ? "ЗАБРАТЬ" : "BUILD";
+      buildButton.dataset.action = action;
+    }
+
+    function beginRound() {
+      if (!Number.isFinite(stake) || stake < 1 || stake > MAX_BET || stake > balance) {
+        setStatus(`Укажи ставку от 1 ${displayCurrencySymbol()}, не больше доступного демо-баланса.`);
+        return false;
+      }
+
+      roundStake = stake;
+      balance -= roundStake;
+      multiplier = 1;
+      movementSpeed = 155;
+      placedBlocks = [];
+      movingX = 0;
+      swingOriginX = 0;
+      updateCameraPosition();
+      gameState = "ready";
+      setBetControlsDisabled(true);
+      updateBalance();
+      updateHud();
+      return true;
+    }
+
+    function removeRoundBlocks() {
+      gameField.querySelectorAll(".tower-block").forEach((block) => block.remove());
+      placedBlocks = [];
+      movingBlock = null;
+    }
+
+    function endRound(title, message, icon) {
+      window.cancelAnimationFrame(animationFrame);
+      gameState = "over";
+      buildButton.disabled = true;
+      continueButton.hidden = true;
+      popupIcon.textContent = icon;
+      popupTitle.textContent = title;
+      popupMessage.textContent = message;
+      popupReturnFocus = buildButton;
+      resultPopup.hidden = false;
+      popupAction.focus();
+    }
+
+    function showCashoutChoice() {
+      gameState = "settled";
+      movingBlock = null;
+      setPrimaryAction("cashout");
+      buildButton.disabled = false;
+      continueButton.hidden = false;
+      updateHud();
+      setStatus("Башня стоит! Забери выигрыш или продолжай строить.");
+    }
+
+    function finishWithCashout() {
+      const payout = fromRubles(toRubles(roundStake) * multiplier);
+      balance += payout;
+      updateBalance();
+      updateHud();
+      setPrimaryAction("build");
+      setBetControlsDisabled(false);
+      endRound("Выигрыш забран!", `В демо-режиме выигрыш составил ${formatRubles(payout)} ${displayCurrencySymbol()}. Это условная сумма, реальные начисления не выполняются.`, "🏆");
+    }
+
+    function failRound(title, message, icon) {
+      window.cancelAnimationFrame(animationFrame);
+      gameState = "over";
+      setPrimaryAction("build");
+      setBetControlsDisabled(false);
+      updateBalance();
+      endRound(title, `${message} Ставка ${formatRubles(roundStake)} ${displayCurrencySymbol()} списана только с условного демо-баланса.`, icon);
+    }
+
+    function settleBlock() {
+      if (!movingBlock || gameState !== "moving") return;
+      window.cancelAnimationFrame(animationFrame);
+      gameState = "dropping";
+
+      const targetX = getTargetX();
+      const offset = Math.abs(movingX - targetX);
+      const landedBlock = movingBlock;
+      const withinTolerance = offset <= 15;
+      const slipped = withinTolerance && Math.random() >= 0.8;
+      const landingTop = getBlockTop(placedBlocks.length) + cameraOffset;
+      const landingX = movingX;
+      movingBlock = null;
+      landedBlock.classList.remove("is-moving");
+      landedBlock.style.left = `${landingX}px`;
+      if (!withinTolerance || slipped) {
+        animateBlockToTop(
+          landedBlock,
+          gameField.clientHeight + getBlockHeight(),
+          "is-falling"
+        );
+        setStatus(slipped ? "Блок соскользнул с башни..." : "Блок не попал на башню и падает...");
+        window.setTimeout(() => {
+          landedBlock.remove();
+          if (slipped) {
+            failRound("Блок соскользнул!", "Не повезло — блок не удержался на башне.", "🫠");
+          } else {
+            failRound("Башня упала!", "Блок приземлился с сильным смещением.", "💥");
+          }
+        }, 680);
+        return;
+      }
+
+      let landingCompleted = false;
+      let landingTimeout = 0;
+      const finishLanding = () => {
+        if (landingCompleted) return;
+        landingCompleted = true;
+        window.clearTimeout(landingTimeout);
+        landedBlock.removeEventListener("transitionend", handleLandingTransitionEnd);
+        landedBlock.classList.remove("is-dropping");
+        landedBlock.dataset.left = String(landingX);
+        placedBlocks.push(landedBlock);
+        landedBlock.style.transition = "none";
+        landedBlock.style.top = `${getBlockTop(placedBlocks.length - 1)}px`;
+        towerContainer.append(landedBlock);
+        void landedBlock.offsetHeight;
+        landedBlock.style.removeProperty("transition");
+        updateCameraPosition();
+        multiplier += MULTIPLIER_STEP;
+        movementSpeed += 38;
+        updateHud();
+        showCashoutChoice();
+      };
+      const handleLandingTransitionEnd = (event) => {
+        if (event.target === landedBlock && event.propertyName === "top") finishLanding();
+      };
+      landedBlock.addEventListener("transitionend", handleLandingTransitionEnd);
+      landingTimeout = window.setTimeout(finishLanding, BLOCK_LANDING_DURATION_MS + 50);
+      animateBlockToTop(landedBlock, landingTop, "is-dropping");
+    }
+
+    function handleMainAction() {
+      if (gameState === "idle") {
+        if (!beginRound()) return;
+        placeMovingBlock();
+        startMovement();
+        return;
+      }
+
+      if (gameState === "moving") {
+        settleBlock();
+        return;
+      }
+
+      if (gameState === "settled") {
+        finishWithCashout();
+      }
+    }
+
+    function continueBuilding() {
+      if (gameState !== "settled") return;
+      placeMovingBlock();
+      startMovement();
+    }
+
+    function resetGame() {
+      removeRoundBlocks();
+      gameState = "idle";
+      roundStake = 0;
+      multiplier = 1;
+      movementSpeed = 155;
+      updateCameraPosition();
+      setPrimaryAction("build");
+      buildButton.disabled = false;
+      continueButton.hidden = true;
+      setBetControlsDisabled(false);
+      updateHud();
+      setStatus("Попади блоком на башню и строй выше.");
+      resultPopup.hidden = true;
+      popupReturnFocus?.focus();
+    }
+
+    function setStake(value) {
+      if (gameState !== "idle") return;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) {
+        setStatus("Введи корректную ставку.");
+        return;
+      }
+
+      stake = Math.min(MAX_BET, Math.max(1, Math.floor(parsed)));
+      betInput.value = String(stake);
+      setStatus(stake > balance ? "Ставка больше доступного демо-баланса." : "Попади блоком на башню и строй выше.");
+    }
+
+    document.getElementById("decreaseBet").addEventListener("click", () => setStake(stake - 1));
+    document.getElementById("increaseBet").addEventListener("click", () => setStake(stake + 1));
+    document.getElementById("allInButton").addEventListener("click", () => setStake(balance));
+    document.getElementById("doubleBetButton").addEventListener("click", () => setStake(Math.min(balance, stake * 2)));
+    betInput.addEventListener("change", () => setStake(betInput.value));
+    betInput.addEventListener("blur", () => {
+      if (gameState === "idle") betInput.value = String(stake);
+    });
+    buildButton.addEventListener("click", handleMainAction);
+    continueButton.addEventListener("click", continueBuilding);
+    popupAction.addEventListener("click", resetGame);
+    resultPopup.addEventListener("click", (event) => {
+      if (event.target === resultPopup) resetGame();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !resultPopup.hidden) resetGame();
+    });
+
+    function handleFieldResize() {
+      updateGroundPosition();
+      if (gameState === "moving" && movingBlock) {
+        swingOriginX = Math.min(swingOriginX, Math.max(0, gameField.clientWidth - getBlockWidth()));
+        movingX = swingOriginX;
+        movingBlock.style.left = `${movingX}px`;
+      }
+    }
+
+    window.addEventListener("resize", handleFieldResize);
+    const gameFieldResizeObserver = new ResizeObserver(handleFieldResize);
+    gameFieldResizeObserver.observe(gameField);
+    document.getElementById("betInput").setAttribute(
+      "aria-label",
+      `Ставка в ${displayCurrencyName()}`
+    );
+
+    const shopImage = document.createElement("img");
+    shopImage.src = "shop.jpg";
+    shopImage.alt = "";
+    shopImage.draggable = false;
+    towerBase.append(shopImage);
+
+    cityBackground.addEventListener("load", updateGroundPosition);
+    cityBackground.addEventListener("error", () => {
+      setStatus("Не удалось загрузить city_bg.jpg.");
+    });
+    cityBackground.src = "city_bg.jpg";
+    updateGroundPosition();
+    updateBalance();
+    updateHud();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

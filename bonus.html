@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081219">
+  <title>Бонусы — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #151519;
+      --panel-raised: #1c1c22;
+      --line: #29292f;
+      --text: #f5f4f6;
+      --muted: #898991;
+      --red: #f32d42;
+      --red-bright: #ff4355;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --page-width: 760px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(106, 15, 29, 0.18), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, var(--page-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(88px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 8;
+      top: 0;
+      display: grid;
+      min-height: 62px;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .back-button,
+    .icon-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #303036;
+      border-radius: 12px;
+      background: #19191e;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-button {
+      justify-self: start;
+      gap: 6px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .balance {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid #303036;
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      color: #ffd26e;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .icon-button {
+      width: 38px;
+      justify-self: end;
+      color: #c9c7ce;
+      font-size: 18px;
+    }
+
+    .promo-panel {
+      margin-bottom: 22px;
+      padding: 19px 16px 16px;
+      border: 1px solid rgba(255, 76, 94, 0.38);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(243, 45, 66, 0.17), transparent 48%),
+        linear-gradient(145deg, #19191e, #111115);
+      box-shadow: inset 0 0 25px rgba(243, 45, 66, 0.035);
+    }
+
+    .promo-title {
+      margin: 0 0 17px;
+      color: #ff5264;
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.045em;
+      text-align: center;
+      text-shadow: 0 0 15px rgba(243, 45, 66, 0.3);
+    }
+
+    .promo-label {
+      display: block;
+      margin: 0 0 7px 2px;
+      color: #e9e7ec;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .promo-input-wrap {
+      display: flex;
+      min-height: 52px;
+      align-items: center;
+      gap: 11px;
+      padding: 0 14px;
+      border: 1px solid #45434b;
+      border-radius: 12px;
+      background: rgba(8, 8, 11, 0.72);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .promo-input-wrap:focus-within {
+      border-color: rgba(255, 76, 94, 0.8);
+      box-shadow: 0 0 14px rgba(243, 45, 66, 0.14);
+    }
+
+    .gift-icon {
+      flex: 0 0 auto;
+      color: #ff6a79;
+      font-size: 22px;
+    }
+
+    .promo-input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .promo-input::placeholder {
+      color: #77767e;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .promo-submit,
+    .bonus-action {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 112, 124, 0.5);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      box-shadow: 0 5px 17px rgba(243, 45, 66, 0.18);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .promo-submit {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 12px;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    .promo-submit:hover,
+    .bonus-action:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 21px rgba(243, 45, 66, 0.28);
+    }
+
+    .promo-submit:active,
+    .bonus-action:active {
+      transform: scale(0.99);
+    }
+
+    .bonuses-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 2px 11px;
+    }
+
+    .bonuses-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .bonuses-heading span {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .bonus-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bonus-banner {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+
+    .bonus-banner-button {
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .bonus-card {
+      position: relative;
+      display: flex;
+      min-height: 178px;
+      overflow: hidden;
+      align-items: center;
+      padding: 18px;
+      border: 1px solid #39343a;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 100% 50%, rgba(243, 45, 66, 0.18), transparent 48%),
+        linear-gradient(110deg, #19191d 0%, #171317 58%, #241116 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      isolation: isolate;
+    }
+
+    .daily-bonus-card {
+      margin-bottom: 22px;
+      border-color: rgba(255, 76, 94, 0.42);
+    }
+
+    .daily-bonus-card .bonus-art {
+      color: #ff6575;
+    }
+
+    .bonus-card::before {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: -17px;
+      width: 150px;
+      height: 150px;
+      border: 1px solid rgba(255, 75, 94, 0.2);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 45, 66, 0.2), rgba(90, 15, 26, 0.08) 57%, transparent 70%);
+      content: "";
+      transform: translateY(-50%);
+    }
+
+    .bonus-card:nth-child(even) {
+      background:
+        radial-gradient(ellipse at 100% 50%, rgba(255, 176, 73, 0.12), transparent 45%),
+        linear-gradient(110deg, #19191d 0%, #171417 58%, #211915 100%);
+    }
+
+    .bonus-card:nth-child(even)::before {
+      border-color: rgba(255, 192, 106, 0.2);
+      background: radial-gradient(circle, rgba(255, 184, 82, 0.17), rgba(90, 54, 15, 0.06) 57%, transparent 70%);
+    }
+
+    .bonus-copy {
+      position: relative;
+      z-index: 1;
+      width: min(76%, 470px);
+    }
+
+    .bonus-copy h3 {
+      margin: 0 0 7px;
+      font-size: clamp(16px, 4.5vw, 19px);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .bonus-copy p {
+      max-width: 340px;
+      margin: 0 0 16px;
+      color: #a6a3ac;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .bonus-action {
+      min-width: 150px;
+      min-height: 42px;
+      padding: 0 15px;
+    }
+
+    .bonus-art {
+      position: absolute;
+      top: 50%;
+      right: 9px;
+      display: grid;
+      width: 108px;
+      height: 108px;
+      place-items: center;
+      color: #ff6575;
+      font-size: 64px;
+      filter: drop-shadow(0 5px 16px rgba(243, 45, 66, 0.35));
+      transform: translateY(-50%) rotate(-8deg);
+      user-select: none;
+    }
+
+    .bonus-card:nth-child(even) .bonus-art {
+      color: #ffd26e;
+      filter: drop-shadow(0 5px 18px rgba(255, 183, 70, 0.3));
+    }
+
+    .bonus-card:nth-child(3) .bonus-art {
+      font-size: 70px;
+      transform: translateY(-50%);
+    }
+
+    .bonus-card:nth-child(4) .bonus-art {
+      color: #ff9a79;
+      font-size: 58px;
+      transform: translateY(-50%) rotate(9deg);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(100%, var(--page-width));
+      margin: 0 auto;
+      padding: 7px 5px calc(7px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
+      background: rgba(15, 15, 19, 0.96);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 0;
+      min-height: 49px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #85848c;
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-item[aria-current="page"] {
+      color: var(--red-bright);
+      text-shadow: 0 0 10px rgba(243, 45, 66, 0.45);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 4, 7, 0.8);
+      backdrop-filter: blur(7px);
+    }
+
+    .dialog-backdrop[hidden] {
+      display: none;
+    }
+
+    .popup {
+      width: min(360px, 100%);
+      padding: 26px 22px 21px;
+      border: 1px solid rgba(255, 67, 85, 0.82);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(243, 45, 66, 0.14), transparent 62%),
+        linear-gradient(150deg, #21191c, #141418 70%);
+      box-shadow: 0 0 22px rgba(243, 45, 66, 0.28), 0 24px 80px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: popup-in 170ms ease-out;
+    }
+
+    @keyframes popup-in {
+      from { transform: translateY(8px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .popup-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 13px;
+      place-items: center;
+      border: 1px solid rgba(255, 81, 99, 0.32);
+      border-radius: 18px;
+      background: rgba(243, 45, 66, 0.14);
+      font-size: 29px;
+    }
+
+    .popup.has-promo-image .popup-icon {
+      display: none;
+    }
+
+    .promo-popup-image {
+      display: block;
+      width: 138px;
+      height: 138px;
+      margin: 0 auto 17px;
+      border: 2px solid rgba(255, 81, 99, 0.62);
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 0 24px rgba(243, 45, 66, 0.32);
+    }
+
+    .promo-popup-image[hidden] {
+      display: none;
+    }
+
+    .popup h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .popup p {
+      margin: 0;
+      color: #aaa8b0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .popup-action {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 112, 124, 0.48);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      color: #fff;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .topbar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .back-button {
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .balance {
+        gap: 5px;
+        padding: 0 9px;
+      }
+
+      .bonus-card {
+        min-height: 170px;
+        padding: 15px 13px;
+      }
+
+      .bonus-copy {
+        width: 79%;
+      }
+
+      .bonus-art {
+        right: 0;
+        width: 88px;
+        font-size: 54px;
+      }
+
+      .bonus-action {
+        min-width: 130px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="winter.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back-button" href="index.html" aria-label="Назад на главную">
+        <span aria-hidden="true">‹</span> Назад
+      </a>
+      <div class="balance" id="balanceDisplay" aria-label="Баланс: -">
+        <span class="balance-coin" aria-hidden="true">₽</span>
+        <span id="balanceValue">-</span>
+      </div>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Настройки">⚙</button>
+    </header>
+
+    <section class="promo-panel" aria-labelledby="promoTitle">
+      <h1 class="promo-title" id="promoTitle">АКТИВИРОВАТЬ ПРОМОКОД</h1>
+      <form id="promoForm" novalidate>
+        <label class="promo-label" for="promoInput">Промокод</label>
+        <div class="promo-input-wrap">
+          <span class="gift-icon" aria-hidden="true">🎁</span>
+          <input
+            class="promo-input"
+            id="promoInput"
+            name="promo"
+            type="text"
+            placeholder="Введите промокод"
+            autocomplete="off"
+            aria-label="Введите промокод"
+          >
+        </div>
+        <button class="promo-submit" type="submit">Активировать</button>
+      </form>
+    </section>
+
+    <article class="bonus-card daily-bonus-card" aria-labelledby="dailyBonusTitle">
+      <div class="bonus-copy">
+        <h3 id="dailyBonusTitle">Ежедневный бонус</h3>
+        <p>Забирай 50 ₽ каждый день!</p>
+        <button class="bonus-action" id="dailyBonusButton" type="button">Забрать 50 ₽</button>
+      </div>
+      <span class="bonus-art" aria-hidden="true">🎁</span>
+    </article>
+
+    <section class="bonuses-section" aria-labelledby="bonusesTitle">
+      <div class="bonuses-heading">
+        <h2 id="bonusesTitle">Бонусы</h2>
+        <span>Предложения для вас</span>
+      </div>
+      <div class="bonus-list">
+        <article class="bonus-card">
+          <div class="bonus-copy">
+            <h3>Бонус на первый депозит</h3>
+            <p>Получите больше к первому пополнению и начните игру с преимуществом.</p>
+            <button class="bonus-action" type="button" data-bonus-action="participate">Участвовать</button>
+          </div>
+          <span class="bonus-art" aria-hidden="true">🎁</span>
+        </article>
+
+        <img class="bonus-banner" src="cashback_banner.jpg" alt="Кэшбэк каждую пятницу">
+
+        <button class="bonus-banner bonus-banner-button" id="wheelBanner" type="button" aria-label="Колесо фортуны">
+          <img class="bonus-banner" src="wheel_banner.jpg" alt="">
+        </button>
+
+        <a class="bonus-banner" href="invite.html" aria-label="Награды за приглашение">
+          <img class="bonus-banner" src="invite_banner.jpg" alt="">
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <a class="nav-item" href="index.html" data-nav="casino">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-6h6v6"/></svg>
+      <span>Казино</span>
+    </a>
+    <a class="nav-item" href="bonus.html" data-nav="bonus">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V6z"/></svg>
+      <span>Бонусы</span>
+    </a>
+    <a class="nav-item" href="deposit.html" data-nav="deposit">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h14A2.5 2.5 0 0 1 20.5 9v9A2.5 2.5 0 0 1 18 20.5H5A2.5 2.5 0 0 1 2.5 18V6a2.5 2.5 0 0 1 2.5-2.5h12"/><path d="M16 12h4.5v4H16a2 2 0 0 1 0-4z"/></svg>
+      <span>Пополнить</span>
+    </a>
+    <a class="nav-item" href="invite.html" data-nav="invite">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5 2.1 0 3.7.6 4.8 1.8M16 8h6m-3-3 3 3-3 3"/></svg>
+      <span>Пригласить</span>
+    </a>
+    <a class="nav-item" href="profile.html" data-nav="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+  <script>
+    const bottomNavItems = document.querySelectorAll(".bottom-nav .nav-item");
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const currentTab = {
+      "index.html": "casino",
+      "mines.html": "casino",
+      "bonus.html": "bonus",
+      "deposit.html": "deposit"
+    }[currentPage] || "casino";
+
+    function setActiveNavItem(activeItem) {
+      bottomNavItems.forEach((item) => {
+        if (item === activeItem) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+    }
+
+    setActiveNavItem(document.querySelector(`.bottom-nav [data-nav="${currentTab}"]`));
+    bottomNavItems.forEach((item) => {
+      item.addEventListener("click", () => setActiveNavItem(item));
+    });
+  </script>
+
+  <div class="dialog-backdrop" id="popupBackdrop" hidden>
+    <section class="popup" role="alertdialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupMessage">
+      <div class="popup-icon" id="popupIcon" aria-hidden="true">🎁</div>
+      <img class="promo-popup-image" id="promoPopupImage" alt="Свинья — символ ANTON67" hidden>
+      <h2 id="popupTitle">Сообщение</h2>
+      <p id="popupMessage"></p>
+      <button class="popup-action" id="popupAction" type="button">Забрать</button>
+    </section>
+  </div>
+
+  <script>
+    const promoForm = document.getElementById("promoForm");
+    const promoInput = document.getElementById("promoInput");
+    const popupBackdrop = document.getElementById("popupBackdrop");
+    const popupCard = popupBackdrop.querySelector(".popup");
+    const popupIcon = document.getElementById("popupIcon");
+    const promoPopupImage = document.getElementById("promoPopupImage");
+    const popupTitle = document.getElementById("popupTitle");
+    const popupMessage = document.getElementById("popupMessage");
+    const popupAction = document.getElementById("popupAction");
+    const settingsButton = document.getElementById("settingsButton");
+    const dailyBonusButton = document.getElementById("dailyBonusButton");
+    const wheelBanner = document.getElementById("wheelBanner");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const balanceValue = document.getElementById("balanceValue");
+    const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+    let previousPopupFocus = null;
+    let popupActionUrl = null;
+    let balanceAfterPopupClose = null;
+
+    function showPopup(message, options = {}) {
+      previousPopupFocus = document.activeElement;
+      popupCard.classList.toggle("has-promo-image", Boolean(options.imagePath));
+      promoPopupImage.hidden = !options.imagePath;
+      if (options.imagePath) {
+        promoPopupImage.src = options.imagePath;
+        promoPopupImage.alt = options.imageAlt || "Иллюстрация к промокоду";
+      }
+      popupIcon.textContent = options.icon || "🎁";
+      popupTitle.textContent = options.title || "Сообщение";
+      popupMessage.textContent = message;
+      popupAction.textContent = options.buttonText || "Понятно";
+      popupActionUrl = options.actionUrl || null;
+      popupBackdrop.hidden = false;
+      popupAction.focus();
+    }
+
+    function closePopup() {
+      popupBackdrop.hidden = true;
+      popupActionUrl = null;
+      if (balanceAfterPopupClose !== null) {
+        updateBalance(balanceAfterPopupClose);
+        balanceAfterPopupClose = null;
+      }
+      if (previousPopupFocus instanceof HTMLElement && previousPopupFocus.isConnected) {
+        previousPopupFocus.focus();
+      }
+    }
+
+    function formatRubles(amount) {
+      return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+    }
+
+    function updateBalance(balance) {
+      if (!Number.isFinite(balance) || balance < 0) {
+        throw new TypeError("Сервер вернул некорректный баланс.");
+      }
+      balanceValue.textContent = `${formatRubles(balance)} ₽`;
+      balanceDisplay.setAttribute("aria-label", `Баланс: ${formatRubles(balance)} рублей`);
+    }
+
+    function getAuthData() {
+      const authData = window.Telegram?.WebApp?.initData;
+      if (!authData) {
+        throw new Error("Откройте приложение через Telegram, чтобы получить бонус или активировать промокод.");
+      }
+      return authData;
+    }
+
+    async function fetchWithRetry(...args) {
+      try {
+        return await fetch(...args);
+      } catch (error) {
+        if (error.message !== "Failed to fetch") {
+          throw error;
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        return fetch(...args);
+      }
+    }
+
+    async function requestApi(endpoint, payload) {
+      const response = await fetchWithRetry(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Сервер вернул некорректный ответ.");
+      }
+
+      if (!response.ok || !result || result.ok !== true) {
+        throw new Error(result?.error || result?.message || "Не удалось выполнить запрос.");
+      }
+      return result;
+    }
+
+    async function loadBalance() {
+      const authData = window.Telegram?.WebApp?.initData;
+      if (!authData) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Баланс: -");
+        return;
+      }
+
+      try {
+        const result = await requestApi("/api/user", { _auth: authData });
+        updateBalance(result.balance);
+      } catch (error) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Не удалось загрузить баланс");
+        showPopup(error.message || "Не удалось загрузить баланс.", {
+          icon: "⚠️",
+          title: "Ошибка подключения"
+        });
+      }
+    }
+
+    promoForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const promoCode = promoInput.value.trim();
+
+      if (!promoCode) {
+        showPopup("Введите промокод", { icon: "⚠️", title: "Промокод не введён" });
+        return;
+      }
+
+      try {
+        const result = await requestApi("/api/promo", {
+          _auth: getAuthData(),
+          promo: promoCode
+        });
+        const normalizedPromoCode = promoCode.toUpperCase();
+        if (normalizedPromoCode === "ANTON67") {
+          balanceAfterPopupClose = result.balance;
+          showPopup("Промокод ANTON67 активирован! +67 ₽", {
+            title: "Промокод активирован!",
+            buttonText: "Забрать",
+            imagePath: "symbol1.jpg",
+            imageAlt: "Свинья — символ ANTON67"
+          });
+          return;
+        }
+
+        if (normalizedPromoCode === "PANTERA") {
+          balanceAfterPopupClose = result.balance;
+          showPopup("🎉 ПАНТЕРА АКТИВИРОВАНА! +777 ₽", {
+            title: "Промокод активирован!",
+            buttonText: "Забрать",
+            imagePath: "meme3.jpg",
+            imageAlt: "Танцуй, пантера"
+          });
+          return;
+        }
+
+        if (normalizedPromoCode === "KIZARU1488") {
+          updateBalance(result.balance);
+          showPopup("🎁 Промокод для своих активирован! +1488 ₽", {
+            title: "Промокод активирован!",
+            buttonText: "Забрать"
+          });
+          return;
+        }
+
+        updateBalance(result.balance);
+        showPopup("Промокод активирован! Тебе начислено 100 ₽", {
+          icon: "🏆",
+          title: "Промокод активирован!",
+          buttonText: "Забрать"
+        });
+      } catch (error) {
+        showPopup(error.message || "Не удалось активировать промокод.", {
+          icon: "❌",
+          title: "Ошибка активации"
+        });
+      }
+    });
+
+    dailyBonusButton.addEventListener("click", async () => {
+      dailyBonusButton.disabled = true;
+      dailyBonusButton.textContent = "Забираем...";
+
+      try {
+        const result = await requestApi("/api/daily", { _auth: getAuthData() });
+        updateBalance(result.balance);
+        showPopup("Бонус получен! +50 ₽", {
+          icon: "🏆",
+          title: "Ежедневный бонус",
+          buttonText: "Понятно"
+        });
+      } catch (error) {
+        showPopup(error.message || "Не удалось получить ежедневный бонус.", {
+          icon: "❌",
+          title: "Бонус не получен"
+        });
+      } finally {
+        dailyBonusButton.disabled = false;
+        dailyBonusButton.textContent = "Забрать 50 ₽";
+      }
+    });
+
+    document.querySelectorAll("[data-bonus-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        showPopup("Бонус временно недоступен", {
+          icon: "🎁",
+          title: "Бонусы",
+          buttonText: "Понятно"
+        });
+      });
+    });
+
+    wheelBanner.addEventListener("click", () => {
+      showPopup("🎁 Крутите колесо в нашем Telegram-боте!", {
+        title: "Колесо фортуны",
+        buttonText: "Открыть Telegram-бота",
+        actionUrl: "https://t.me/ZeroCasinoX_bot"
+      });
+    });
+
+    settingsButton.addEventListener("click", () => {
+      showPopup("Настройки появятся позже", {
+        icon: "⚙️",
+        title: "Настройки",
+        buttonText: "Понятно"
+      });
+    });
+
+    popupAction.addEventListener("click", () => {
+      const actionUrl = popupActionUrl;
+      closePopup();
+      if (actionUrl) {
+        window.open(actionUrl, "_blank", "noopener,noreferrer");
+      }
+    });
+    popupBackdrop.addEventListener("click", (event) => {
+      if (event.target === popupBackdrop) closePopup();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !popupBackdrop.hidden) closePopup();
+    });
+
+    loadBalance();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

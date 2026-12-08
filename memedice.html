@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <title>Мемные кости — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --text: #f7f4f5;
+      --muted: #a19a9e;
+      --red: #ff3048;
+      --red-soft: #ff6374;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(164, 10, 34, .24), transparent 48%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, a { font: inherit; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #ff8793; outline-offset: 3px; }
+
+    .app {
+      width: min(100%, 620px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 18px calc(34px + var(--safe-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 -2px 24px;
+    }
+
+    .back, .balance {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid #38262d;
+      border-radius: 14px;
+      background: rgba(24, 20, 23, .9);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .back:hover { border-color: var(--red); }
+    .balance { color: #ffe3a0; white-space: nowrap; }
+    .balance-label { color: var(--muted); }
+
+    .heading { margin-bottom: 22px; text-align: center; }
+    .eyebrow { color: var(--red-soft); font-size: 11px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; }
+    h1 { margin: 7px 0 0; font-size: clamp(29px, 8vw, 42px); font-weight: 950; letter-spacing: -.055em; }
+    h1 span { color: var(--red); text-shadow: 0 0 22px rgba(255, 48, 72, .4); }
+
+    .game-panel {
+      padding: clamp(19px, 5vw, 30px);
+      border: 1px solid #3a2028;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(29, 20, 24, .98), rgba(15, 14, 17, .98) 66%);
+      box-shadow: 0 18px 70px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .035);
+    }
+
+    .dice-row { display: flex; justify-content: center; gap: clamp(12px, 5vw, 24px); margin: 3px auto 24px; }
+    .die {
+      display: grid;
+      width: clamp(112px, 34vw, 160px);
+      aspect-ratio: 1;
+      align-content: center;
+      justify-items: center;
+      gap: 3px;
+      border: 1px solid rgba(255, 71, 91, .48);
+      border-radius: 25px;
+      background: radial-gradient(circle at 50% 28%, rgba(255, 57, 78, .15), transparent 63%), #171216;
+      box-shadow: inset 0 0 24px rgba(255, 35, 60, .06), 0 0 22px rgba(255, 35, 60, .09);
+    }
+    .die-icon { font-size: clamp(54px, 17vw, 78px); line-height: 1.05; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, .4)); }
+    .die-value { min-height: 20px; color: #ffd2d7; font-size: 14px; font-weight: 900; }
+    .is-rolling .die-icon { animation: tumble .18s linear infinite; }
+    @keyframes tumble {
+      0% { transform: rotate(-12deg) translateY(0); }
+      50% { transform: rotate(12deg) translateY(-4px); }
+      100% { transform: rotate(-12deg) translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .is-rolling .die-icon { animation-duration: .5s; } }
+
+    .roll-button {
+      display: block;
+      width: min(100%, 340px);
+      min-height: 62px;
+      margin: 0 auto;
+      border: 1px solid #ff6374;
+      border-radius: 17px;
+      background: linear-gradient(180deg, #ff465b, #d9112d);
+      box-shadow: 0 8px 26px rgba(235, 20, 49, .28), inset 0 1px rgba(255, 255, 255, .27);
+      color: white;
+      cursor: pointer;
+      font-size: 19px;
+      font-weight: 950;
+      letter-spacing: .08em;
+      text-shadow: 0 1px 2px rgba(70, 0, 10, .45);
+      transition: transform .15s, filter .15s;
+    }
+    .roll-button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .roll-button:active:not(:disabled) { transform: translateY(1px); }
+    .roll-button:disabled { cursor: wait; filter: saturate(.55); opacity: .8; }
+    .status { min-height: 24px; margin: 14px 0 4px; color: #c8bfc3; text-align: center; font-size: 13px; font-weight: 700; }
+
+    .result {
+      margin-top: 20px;
+      overflow: hidden;
+      border: 1px solid #39252c;
+      border-radius: 19px;
+      background: #100e11;
+      text-align: center;
+    }
+    .result[hidden] { display: none; }
+    .result img { display: block; width: 100%; max-height: 280px; object-fit: cover; background: #1b171a; }
+    .result-text { margin: 0; padding: 15px 12px 17px; color: #fff; font-size: clamp(16px, 4vw, 20px); font-weight: 950; }
+    .result.is-win { border-color: rgba(255, 68, 91, .75); box-shadow: 0 0 24px rgba(255, 39, 67, .16); }
+
+    .bet-section { margin-top: 24px; }
+    .bet-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: #e8dfe2; font-size: 13px; font-weight: 800; }
+    .bet-limits { color: var(--muted); font-size: 11px; font-weight: 650; }
+    .bet-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 16px;
+      border: 1px solid #493039;
+      border-radius: 14px;
+      background: #0e0d10;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 850;
+      text-align: center;
+    }
+    .quick-bets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .quick-bet {
+      min-height: 40px;
+      padding: 4px;
+      border: 1px solid #38272e;
+      border-radius: 11px;
+      background: #1a1519;
+      color: #ded5d9;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .quick-bet:hover { border-color: var(--red); color: #fff; background: #29151c; }
+    .quick-bet:disabled { cursor: wait; opacity: .65; }
+    .hint { margin: 11px 0 0; color: #817a7e; text-align: center; font-size: 11px; line-height: 1.5; }
+
+    @media (max-width: 390px) {
+      .app { padding-right: 13px; padding-left: 13px; }
+      .topbar { gap: 7px; }
+      .back, .balance { padding: 0 10px; font-size: 12px; }
+      .quick-bets { grid-template-columns: repeat(2, 1fr); }
+      .game-panel { padding-right: 15px; padding-left: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back" href="secret.html" aria-label="Назад в меню секретных игр">← Назад</a>
+      <div class="balance" aria-live="polite">
+        <span class="balance-label">Баланс</span>
+        <span id="balanceValue">…</span>
+      </div>
+    </header>
+
+    <section class="heading" aria-labelledby="pageTitle">
+      <div class="eyebrow">Secret game</div>
+      <h1 id="pageTitle">ANTON <span>DICE</span></h1>
+    </section>
+
+    <section class="game-panel" aria-label="Игра Мемные кости">
+      <div class="dice-row" id="diceRow" aria-label="Результат броска">
+        <div class="die"><span class="die-icon" aria-hidden="true">🎲</span><span class="die-value" id="dieOne">—</span></div>
+        <div class="die"><span class="die-icon" aria-hidden="true">🎲</span><span class="die-value" id="dieTwo">—</span></div>
+      </div>
+      <button class="roll-button" id="rollButton" type="button">БРОСИТЬ</button>
+      <p class="status" id="statusLine" role="status" aria-live="polite">Выбери ставку и бросай кости</p>
+
+      <div class="result" id="resultPanel" hidden aria-live="polite">
+        <img id="resultImage" src="meme1.jpg" alt="">
+        <p class="result-text" id="resultText"></p>
+      </div>
+
+      <div class="bet-section">
+        <label class="bet-label" for="betAmount">
+          <span>Ставка</span>
+          <span class="bet-limits">1 000 000 — 100 000 000 ₽</span>
+        </label>
+        <input class="bet-input" id="betAmount" type="number" inputmode="numeric" min="1000000" max="100000000" step="1000000" value="1000000" aria-label="Ставка в рублях">
+        <div class="quick-bets" aria-label="Быстрая ставка">
+          <button class="quick-bet" type="button" data-amount="1000000">1 млн</button>
+          <button class="quick-bet" type="button" data-amount="5000000">5 млн</button>
+          <button class="quick-bet" type="button" data-amount="10000000">10 млн</button>
+          <button class="quick-bet" type="button" data-amount="100000000">100 млн</button>
+        </div>
+        <p class="hint">Сумма 7 — выигрыш ×2 · две шестёрки — джекпот ×10</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const isDemo = localStorage.getItem("isDemo") === "true";
+      const currency = localStorage.getItem("currentCurrency") || "RUB";
+      const rate = Number(localStorage.getItem("currentRate")) || 1;
+      const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
+      const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+      const MIN_BET = isDemo ? 1 : 1000000;
+      const MAX_BET = isDemo ? 10000 : 100000000;
+      const telegram = window.Telegram?.WebApp;
+      const balanceValue = document.getElementById("balanceValue");
+      const betAmount = document.getElementById("betAmount");
+      const rollButton = document.getElementById("rollButton");
+      const diceRow = document.getElementById("diceRow");
+      const dieOne = document.getElementById("dieOne");
+      const dieTwo = document.getElementById("dieTwo");
+      const statusLine = document.getElementById("statusLine");
+      const resultPanel = document.getElementById("resultPanel");
+      const resultImage = document.getElementById("resultImage");
+      const resultText = document.getElementById("resultText");
+      let isPlaying = false;
+
+      function formatRubles(amount) {
+        return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 })
+          .format(amount)
+          .replace(/[\u00a0\u202f]/g, " ");
+      }
+
+      function displayCurrencySymbol() {
+        return isDemo ? currencySymbol : "₽";
+      }
+
+      function readDemoBalance() {
+        const savedBalance = localStorage.getItem("demoBalance");
+        if (savedBalance === null) {
+          const startingBalance = 10000 / rate;
+          localStorage.setItem("demoBalance", String(startingBalance));
+          return startingBalance;
+        }
+        const balance = Number(savedBalance);
+        if (!Number.isFinite(balance) || balance < 0) {
+          throw new TypeError("В localStorage сохранён некорректный демо-баланс.");
+        }
+        return balance;
+      }
+
+      function updateBalance(balance) {
+        if (!Number.isFinite(balance) || balance < 0) {
+          throw new TypeError("Сервер вернул некорректный баланс.");
+        }
+        balanceValue.textContent = `${formatRubles(balance)} ${displayCurrencySymbol()}`;
+        if (isDemo) localStorage.setItem("demoBalance", String(balance));
+      }
+
+      function getAuthData() {
+        if (!telegram?.initData) {
+          throw new Error("Откройте игру через Telegram, чтобы войти в аккаунт.");
+        }
+        return telegram.initData;
+      }
+
+      async function requestApi(endpoint, payload) {
+        let response;
+        try {
+          response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch {
+          throw new Error("Не удалось подключиться к серверу. Проверьте соединение.");
+        }
+
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("Сервер вернул некорректный ответ.");
+        }
+
+        if (!response.ok || !result || result.ok !== true) {
+          throw new Error(result?.error || "Не удалось выполнить запрос.");
+        }
+        return result;
+      }
+
+      async function loadBalance() {
+        if (isDemo) {
+          try {
+            updateBalance(readDemoBalance());
+          } catch (error) {
+            console.error("Не удалось загрузить демо-баланс Мемных костей.", error);
+            balanceValue.textContent = "—";
+            statusLine.textContent = error.message || "Не удалось загрузить демо-баланс.";
+          }
+          return;
+        }
+
+        if (!telegram?.initData) {
+          balanceValue.textContent = "Откройте в Telegram";
+          return;
+        }
+        try {
+          const result = await requestApi("/api/user", { _auth: getAuthData() });
+          updateBalance(result.balance);
+        } catch (error) {
+          console.error("Не удалось загрузить баланс Мемных костей.", error);
+          balanceValue.textContent = "—";
+          statusLine.textContent = error.message || "Не удалось загрузить баланс.";
+        }
+      }
+
+      function readStake() {
+        const stake = Number(betAmount.value);
+        if (!Number.isSafeInteger(stake) || stake < MIN_BET || stake > MAX_BET) return null;
+        return stake;
+      }
+
+      function isValidRollResult(result, stake) {
+        if (
+          !Array.isArray(result?.dice)
+          || result.dice.length !== 2
+          || result.dice.some((value) => !Number.isInteger(value) || value < 1 || value > 6)
+        ) {
+          return false;
+        }
+
+        const total = result.dice[0] + result.dice[1];
+        const multiplier = total === 12 ? 10 : total === 7 ? 2 : 0;
+        return result.total === total
+          && result.multiplier === multiplier
+          && result.payout === stake * multiplier
+          && Number.isFinite(result.balance_after_bet)
+          && result.balance_after_bet >= 0
+          && Number.isFinite(result.balance)
+          && result.balance >= 0;
+      }
+
+      function showOutcome(image, text, isWin) {
+        resultImage.src = image;
+        resultImage.alt = text;
+        resultText.textContent = text;
+        resultPanel.classList.toggle("is-win", isWin);
+        resultPanel.hidden = false;
+      }
+
+      function setBusy(busy) {
+        isPlaying = busy;
+        rollButton.disabled = busy;
+        betAmount.disabled = busy;
+        document.querySelectorAll(".quick-bet").forEach((button) => { button.disabled = busy; });
+      }
+
+      async function refreshBalance() {
+        if (isDemo) {
+          updateBalance(readDemoBalance());
+          return;
+        }
+        try {
+          const result = await requestApi("/api/user", { _auth: getAuthData() });
+          updateBalance(result.balance);
+        } catch (error) {
+          console.error("Не удалось обновить баланс после ошибки броска.", error);
+        }
+      }
+
+      async function rollDice() {
+        if (isPlaying) return;
+        const stake = readStake();
+        if (stake === null) {
+          statusLine.textContent = `Введите ставку от ${formatRubles(MIN_BET)} до ${formatRubles(MAX_BET)} ${displayCurrencySymbol()}.`;
+          betAmount.focus();
+          return;
+        }
+
+        setBusy(true);
+        resultPanel.hidden = true;
+        dieOne.textContent = "…";
+        dieTwo.textContent = "…";
+        statusLine.textContent = "Списываем ставку…";
+
+        try {
+          let result;
+          if (isDemo) {
+            const balance = readDemoBalance();
+            const stakeInRubles = stake * rate;
+            if (stakeInRubles > balance * rate) {
+              throw new Error("Недостаточно средств для этой ставки.");
+            }
+            const dice = [
+              Math.floor(Math.random() * 6) + 1,
+              Math.floor(Math.random() * 6) + 1
+            ];
+            const total = dice[0] + dice[1];
+            const multiplier = total === 12 ? 10 : total === 7 ? 2 : 0;
+            const payout = Math.round((stakeInRubles * multiplier / rate) * 100) / 100;
+            const balanceAfterBet = Math.round((balance - stake) * 100) / 100;
+            result = {
+              dice,
+              total,
+              multiplier,
+              payout,
+              balance_after_bet: balanceAfterBet,
+              balance: Math.round((balanceAfterBet + payout) * 100) / 100
+            };
+          } else {
+            result = await requestApi("/api/memedice", { _auth: getAuthData(), amount: stake });
+          }
+          if (!isValidRollResult(result, stake)) {
+            throw new Error("Сервер вернул некорректный результат броска.");
+          }
+          updateBalance(result.balance);
+
+          statusLine.textContent = "Кости летят…";
+          diceRow.classList.add("is-rolling");
+          await new Promise((resolve) => window.setTimeout(resolve, 1000));
+          diceRow.classList.remove("is-rolling");
+          const [first, second] = result.dice;
+          dieOne.textContent = String(first);
+          dieTwo.textContent = String(second);
+
+          let image = "meme1.jpg";
+          let message = "ПРОИГРЫШ. Не повезло!";
+          if (result.multiplier === 10) {
+            image = "meme2.jpg";
+            message = `🎉 ДЖЕКПОТ! Выигрыш x10: ${formatRubles(result.payout)} ${displayCurrencySymbol()}`;
+          } else if (result.multiplier === 2) {
+            image = "meme3.jpg";
+            message = `Выигрыш x2: ${formatRubles(result.payout)} ${displayCurrencySymbol()}`;
+          } else {
+            message = `ПРОИГРЫШ. Ставка ${formatRubles(stake)} ${displayCurrencySymbol()} списана.`;
+          }
+
+          showOutcome(image, message, result.multiplier > 0);
+          statusLine.textContent = `Выпало ${first} + ${second} = ${result.total}`;
+        } catch (error) {
+          console.error("Не удалось выполнить бросок Мемных костей.", error);
+          diceRow.classList.remove("is-rolling");
+          dieOne.textContent = "—";
+          dieTwo.textContent = "—";
+          if (!isDemo && telegram?.initData) await refreshBalance();
+          statusLine.textContent = error.message || "Не удалось сделать ставку.";
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      document.querySelectorAll(".quick-bet").forEach((button) => {
+        button.addEventListener("click", () => {
+          betAmount.value = button.dataset.amount;
+          betAmount.focus();
+        });
+      });
+      betAmount.addEventListener("input", () => {
+        const value = Number(betAmount.value);
+        betAmount.setCustomValidity(
+          betAmount.value && (!Number.isSafeInteger(value) || value < MIN_BET || value > MAX_BET)
+            ? `Ставка должна быть от ${formatRubles(MIN_BET)} до ${formatRubles(MAX_BET)} ${displayCurrencySymbol()}.`
+            : ""
+        );
+      });
+      betAmount.min = String(MIN_BET);
+      betAmount.max = String(MAX_BET);
+      betAmount.step = isDemo ? "1" : "1000000";
+      betAmount.setAttribute(
+        "aria-label",
+        `Ставка в ${isDemo && currency === "USD" ? "долларах" : isDemo && currency === "EUR" ? "евро" : "рублях"}`
+      );
+      if (isDemo) {
+        betAmount.value = String(MIN_BET);
+        document.querySelector(".bet-limits").textContent = `1 — 10 000 ${currencySymbol}`;
+        [1, 5, 10, 100].forEach((amount, index) => {
+          const button = document.querySelectorAll(".quick-bet")[index];
+          button.dataset.amount = String(amount);
+          button.textContent = `${amount} ${currencySymbol}`;
+        });
+      }
+      rollButton.addEventListener("click", rollDice);
+      loadBalance();
+    })();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>
