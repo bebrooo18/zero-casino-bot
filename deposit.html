@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081219">
+  <title>Пополнить — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #151519;
+      --panel-raised: #1c1c22;
+      --line: #303036;
+      --text: #f5f4f6;
+      --muted: #898991;
+      --red: #f32d42;
+      --red-bright: #ff4355;
+      --page-width: 760px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(106, 15, 29, 0.16), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, var(--page-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(88px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 8;
+      top: 0;
+      display: flex;
+      min-height: 64px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      overflow: hidden;
+      place-items: center;
+      border: 1px solid rgba(255, 91, 107, 0.56);
+      border-radius: 12px;
+      background: #1a1013;
+      box-shadow: 0 0 14px rgba(243, 45, 66, 0.11);
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .brand-name {
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: 0.055em;
+      line-height: 1.05;
+      text-shadow: 0 0 12px rgba(243, 45, 66, 0.36);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .balance {
+      display: flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 9px;
+      border: 1px solid #303036;
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffe082, #db841c);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .deposit-button {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 112, 124, 0.48);
+      border-radius: 20px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      box-shadow: 0 0 15px rgba(243, 45, 66, 0.2);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 1px 15px;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: clamp(18px, 5vw, 23px);
+      font-weight: 850;
+      letter-spacing: -0.035em;
+    }
+
+    .currency {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 9px;
+      padding: 0 12px;
+      border: 1px solid #25252b;
+      border-radius: 22px;
+      background: #151519;
+      color: #e6e5e9;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .flag {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .deposit-section {
+      margin: 0 0 16px;
+      padding: 15px 13px 13px;
+      border: 1px solid #24242a;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #17171b, #121216);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 15px;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+    }
+
+    .section-title::before {
+      width: 5px;
+      height: 24px;
+      flex: 0 0 5px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #ff5062, #c9152e);
+      box-shadow: 0 0 12px rgba(243, 45, 66, 0.32);
+      content: "";
+    }
+
+    .method-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .method-card {
+      display: grid;
+      width: 100%;
+      min-height: 104px;
+      grid-template-columns: 102px minmax(0, 1fr);
+      align-items: stretch;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid #3a3a41;
+      border-radius: 19px;
+      background: #18181d;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms ease, transform 150ms ease, background 150ms ease;
+    }
+
+    .method-card:hover {
+      border-color: rgba(255, 83, 100, 0.72);
+      background: #1c1b21;
+      transform: translateY(-1px);
+    }
+
+    .method-logo {
+      display: grid;
+      min-height: 102px;
+      place-items: center;
+      padding: 18px;
+      border-radius: 17px;
+      background: #38383d;
+    }
+
+    .method-logo img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+    }
+
+    .method-info {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 13px 14px 13px 16px;
+    }
+
+    .method-name {
+      font-size: 15px;
+      font-weight: 850;
+      line-height: 1.2;
+    }
+
+    .method-limit {
+      color: #aaa9b0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .crypto-section .method-card {
+      min-height: 92px;
+      grid-template-columns: 102px minmax(0, 1fr);
+    }
+
+    .crypto-section .method-logo {
+      min-height: 90px;
+    }
+
+    .crypto-section .method-logo img {
+      width: 50px;
+      height: 50px;
+    }
+
+    .method-name small {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(100%, var(--page-width));
+      margin: 0 auto;
+      padding: 7px 5px calc(7px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
+      background: rgba(15, 15, 19, 0.96);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 0;
+      min-height: 49px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 10px;
+      color: #85848c;
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-item[aria-current="page"] {
+      color: var(--red-bright);
+      text-shadow: 0 0 10px rgba(243, 45, 66, 0.45);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .payment-dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 25px 22px 21px;
+      border: 1px solid #493036;
+      border-radius: 22px;
+      background: linear-gradient(150deg, #21191c, #141418 70%);
+      color: var(--text);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .payment-dialog::backdrop {
+      background: rgba(4, 4, 7, 0.78);
+      backdrop-filter: blur(7px);
+    }
+
+    .dialog-mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 15px;
+      place-items: center;
+      border: 1px solid rgba(255, 81, 99, 0.32);
+      border-radius: 16px;
+      background: rgba(243, 45, 66, 0.12);
+      color: #ff6272;
+      font-size: 24px;
+    }
+
+    .payment-dialog h2 {
+      margin: 0 0 9px;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .payment-dialog p {
+      margin: 0;
+      color: #c1c0c6;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .dialog-close {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 21px;
+      border: 1px solid rgba(255, 112, 124, 0.48);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .topbar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .brand-name {
+        font-size: 10px;
+      }
+
+      .header-actions {
+        gap: 5px;
+      }
+
+      .balance {
+        gap: 4px;
+        padding: 0 6px;
+      }
+
+      .deposit-button {
+        padding: 0 9px;
+        font-size: 10px;
+      }
+
+      .deposit-section {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .method-card,
+      .crypto-section .method-card {
+        grid-template-columns: 84px minmax(0, 1fr);
+      }
+
+      .method-logo {
+        padding: 13px;
+      }
+
+      .method-info {
+        padding-right: 9px;
+        padding-left: 12px;
+      }
+
+      .method-name {
+        font-size: 13px;
+      }
+
+      .method-limit {
+        font-size: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="winter.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="ZERO CASINO — главная">
+        <span class="brand-mark"><img src="logo.jpg" alt="Logo"></span>
+        <span class="brand-name">ZERO<br>CASINO</span>
+      </a>
+      <div class="header-actions">
+        <div class="balance" id="balanceDisplay" aria-label="Баланс: -" aria-live="polite">
+          <span class="balance-coin" aria-hidden="true">₽</span>
+          <span id="balanceValue">-</span>
+        </div>
+        <a class="deposit-button" href="deposit.html" aria-current="page">Пополнить</a>
+      </div>
+    </header>
+
+    <div class="page-heading">
+      <h1>Выберите способ оплаты</h1>
+      <div class="currency" aria-label="Валюта: рубли">
+        <span class="flag" aria-hidden="true">🇷🇺</span> RUB
+      </div>
+    </div>
+
+    <section class="deposit-section" aria-labelledby="rub-title">
+      <h2 class="section-title" id="rub-title">Депозит RUB</h2>
+      <div class="method-list">
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://www.google.com/s2/favicons?domain=tbank.ru&amp;sz=128" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">Перевод с Т-Банка</span>
+            <span class="method-limit">От 1 000 ₽ до 300 000 ₽</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://www.google.com/s2/favicons?domain=sbp.nspk.ru&amp;sz=128" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">Перевод по СБП</span>
+            <span class="method-limit">От 3 093 ₽ до 300 000 ₽</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://www.google.com/s2/favicons?domain=sberbank.ru&amp;sz=128" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">Сбербанк</span>
+            <span class="method-limit">От 1 000 ₽ до 300 000 ₽</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section class="deposit-section crypto-section" aria-labelledby="crypto-title">
+      <h2 class="section-title" id="crypto-title">Депозит Криптовалюты</h2>
+      <div class="method-list">
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.simpleicons.org/bitcoin/F7931A" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">BTC <small>(Bitcoin)</small></span>
+            <span class="method-limit">От 0.00015454 BTC до 0.077164 BTC</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.simpleicons.org/ethereum/627EEA" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">ETH <small>(Ethereum)</small></span>
+            <span class="method-limit">От 0.005653 ETH до 2.826743 ETH</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.simpleicons.org/tether/26A17B" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">USDT <small>(Tether)</small></span>
+            <span class="method-limit">От 10 USDT до 5 000 USDT</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/tron/info/logo.png" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">TRX <small>(TRON)</small></span>
+            <span class="method-limit">От 31.496 TRX до 15 748.03 TRX</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.simpleicons.org/solana/9945FF" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">SOL <small>(Solana)</small></span>
+            <span class="method-limit">От 0.138198 SOL до 69.09895 SOL</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.simpleicons.org/binance/F0B90B" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">BNB <small>(BNB Smart Chain)</small></span>
+            <span class="method-limit">От 0.01662 BNB до 8.309789 BNB</span>
+          </span>
+        </button>
+        <button class="method-card" type="button">
+          <span class="method-logo"><img src="https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/polygon/assets/0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174/logo.png" alt=""></span>
+          <span class="method-info">
+            <span class="method-name">USDC <small>(USD Coin)</small></span>
+            <span class="method-limit">От 10 USDC до 5 000 USDC</span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <a class="nav-item" href="index.html" data-nav="casino">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-6h6v6"/></svg>
+      <span>Казино</span>
+    </a>
+    <a class="nav-item" href="bonus.html" data-nav="bonus">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V6z"/></svg>
+      <span>Бонусы</span>
+    </a>
+    <a class="nav-item" href="deposit.html" data-nav="deposit">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h14A2.5 2.5 0 0 1 20.5 9v9A2.5 2.5 0 0 1 18 20.5H5A2.5 2.5 0 0 1 2.5 18V6a2.5 2.5 0 0 1 2.5-2.5h12"/><path d="M16 12h4.5v4H16a2 2 0 0 1 0-4z"/></svg>
+      <span>Пополнить</span>
+    </a>
+    <a class="nav-item" href="invite.html" data-nav="invite">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5 2.1 0 3.7.6 4.8 1.8M16 8h6m-3-3 3 3-3 3"/></svg>
+      <span>Пригласить</span>
+    </a>
+    <a class="nav-item" href="profile.html" data-nav="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+  <script>
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const balanceValue = document.getElementById("balanceValue");
+    const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+
+    async function loadBalance() {
+      const authData = window.Telegram?.WebApp?.initData;
+      if (!authData) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Баланс: -");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/user`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ _auth: authData })
+        });
+        const result = await response.json();
+        if (!response.ok || result.ok !== true || !Number.isFinite(result.balance) || result.balance < 0) {
+          throw new Error(result.error || "Не удалось загрузить баланс.");
+        }
+
+        const formattedBalance = Number.isInteger(result.balance)
+          ? String(result.balance)
+          : result.balance.toFixed(2);
+        balanceValue.textContent = formattedBalance;
+        balanceDisplay.setAttribute("aria-label", `Баланс: ${formattedBalance} рублей`);
+      } catch (error) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Не удалось загрузить баланс");
+        console.error("Не удалось загрузить баланс.", error);
+      }
+    }
+
+    loadBalance();
+  </script>
+
+  <script>
+    const bottomNavItems = document.querySelectorAll(".bottom-nav .nav-item");
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const currentTab = {
+      "index.html": "casino",
+      "mines.html": "casino",
+      "bonus.html": "bonus",
+      "deposit.html": "deposit"
+    }[currentPage] || "casino";
+
+    function setActiveNavItem(activeItem) {
+      bottomNavItems.forEach((item) => {
+        if (item === activeItem) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+    }
+
+    setActiveNavItem(document.querySelector(`.bottom-nav [data-nav="${currentTab}"]`));
+    bottomNavItems.forEach((item) => {
+      item.addEventListener("click", () => setActiveNavItem(item));
+    });
+  </script>
+
+  <dialog class="payment-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <div class="dialog-mark" aria-hidden="true">!</div>
+    <h2 id="dialog-title">Пополнение недоступно</h2>
+    <p id="dialog-description">Реальные пополнения временно отключены. Играй на виртуальный баланс!</p>
+    <button class="dialog-close" type="button">Понятно</button>
+  </dialog>
+
+  <script>
+    const paymentDialog = document.querySelector(".payment-dialog");
+
+    document.querySelectorAll(".method-card").forEach((card) => {
+      card.addEventListener("click", () => paymentDialog.showModal());
+    });
+
+    document.querySelector(".dialog-close").addEventListener("click", () => paymentDialog.close());
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

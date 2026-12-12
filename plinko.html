@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <title>PLINKO — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #151519;
+      --panel-raised: #1c1c22;
+      --line: #29292f;
+      --text: #f5f4f6;
+      --muted: #898991;
+      --red: #f32d42;
+      --red-bright: #ff4355;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --page-width: 900px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(106, 15, 29, 0.16), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, var(--page-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(92px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 8;
+      top: 0;
+      display: grid;
+      min-height: 62px;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .back-button,
+    .balance {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #303036;
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .back-button {
+      justify-self: start;
+      gap: 6px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .back-arrow {
+      color: var(--red-bright);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 950;
+      letter-spacing: 0.07em;
+      text-shadow: 0 0 16px rgba(243, 45, 66, 0.38);
+    }
+
+    .page-title span {
+      color: var(--red-bright);
+    }
+
+    .balance {
+      justify-self: end;
+      gap: 7px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      color: #ffd26e;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .game-card,
+    .bet-panel {
+      border: 1px solid #29292f;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(25, 25, 30, 0.97), rgba(15, 15, 19, 0.98));
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    .game-card {
+      min-width: 0;
+      padding: 14px 14px 13px;
+      overflow: hidden;
+    }
+
+    .board-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 2px 12px;
+    }
+
+    .board-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .board-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .board {
+      position: relative;
+      padding: 5px 0 10px;
+      border: 1px solid rgba(255, 255, 255, 0.035);
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(113, 22, 35, 0.12), transparent 60%),
+        #0c0c10;
+      overflow: hidden;
+    }
+
+    #plinkoCanvas {
+      display: block;
+      width: 100%;
+      height: clamp(300px, 48vw, 460px);
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: clamp(2px, 0.6vw, 6px);
+      padding: 0 7px;
+    }
+
+    .slot {
+      display: grid;
+      min-height: 34px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: hsl(var(--slot-hue) 88% 55%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 9px rgba(0, 0, 0, 0.22);
+      color: #190d0d;
+      font-size: clamp(9px, 1.8vw, 12px);
+      font-weight: 950;
+      white-space: nowrap;
+      transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+    }
+
+    .slot.is-winner {
+      z-index: 1;
+      transform: translateY(-4px) scale(1.06);
+      filter: brightness(1.3);
+      box-shadow: 0 0 0 2px #fff, 0 0 20px rgba(255, 216, 92, 0.8);
+    }
+
+    .bet-panel {
+      padding: 17px;
+    }
+
+    .bet-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 13px;
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .bet-controls {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 42px;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+
+    .bet-adjust,
+    .bet-amount {
+      min-width: 0;
+      min-height: 46px;
+      border: 1px solid #34343b;
+      border-radius: 11px;
+      background: #101014;
+      color: var(--text);
+    }
+
+    .bet-adjust {
+      color: #ff7b88;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bet-amount {
+      width: 100%;
+      padding: 0 9px;
+      font-size: 16px;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    .bet-amount::-webkit-inner-spin-button,
+    .bet-amount::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    .amount-label {
+      display: block;
+      margin: 0 0 6px 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .quick-bets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .quick-bet {
+      min-height: 31px;
+      border: 1px solid #303036;
+      border-radius: 9px;
+      background: #202026;
+      color: #cfccd3;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .bet-button {
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid rgba(255, 112, 124, 0.58);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ff3c4f, #d11730 72%, #a70f24);
+      box-shadow: 0 0 20px rgba(243, 45, 66, 0.23), inset 0 1px 0 rgba(255, 255, 255, 0.17);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: 0.035em;
+      cursor: pointer;
+      transition: filter 140ms ease, transform 140ms ease;
+    }
+
+    .bet-button:not(:disabled):hover {
+      filter: brightness(1.12);
+    }
+
+    .bet-button:not(:disabled):active {
+      transform: scale(0.985);
+    }
+
+    .bet-button:disabled,
+    .bet-adjust:disabled,
+    .quick-bet:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+      opacity: 0.55;
+    }
+
+    .wallet-note {
+      margin: 12px 1px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .status-line {
+      min-height: 35px;
+      margin: 12px 1px 0;
+      color: #c1bec6;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .status-line.is-error {
+      color: #ff7886;
+    }
+
+    .hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 12px 0 0;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .hint-icon {
+      color: #ffbd62;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      width: min(100%, var(--page-width));
+      grid-template-columns: repeat(5, 1fr);
+      margin: 0 auto;
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 0;
+      border-radius: 18px 18px 0 0;
+      background: rgba(18, 18, 22, 0.96);
+      box-shadow: 0 -12px 35px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 0;
+      min-height: 51px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 12px;
+      color: #99979f;
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-item[aria-current="page"] {
+      background: rgba(243, 45, 66, 0.09);
+      color: var(--red-bright);
+      text-shadow: 0 0 10px rgba(243, 45, 66, 0.4);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 4, 7, 0.78);
+      backdrop-filter: blur(7px);
+    }
+
+    .dialog-backdrop[hidden] {
+      display: none;
+    }
+
+    .result-dialog {
+      width: min(360px, 100%);
+      padding: 26px 22px 21px;
+      border: 1px solid rgba(255, 67, 85, 0.8);
+      border-radius: 22px;
+      background: linear-gradient(150deg, #26191d, #141418 70%);
+      box-shadow: 0 0 18px rgba(243, 45, 66, 0.3), 0 24px 80px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: dialog-in 170ms ease-out;
+    }
+
+    @keyframes dialog-in {
+      from { transform: translateY(8px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .result-icon {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 13px;
+      place-items: center;
+      border: 1px solid rgba(255, 81, 99, 0.32);
+      border-radius: 18px;
+      background: rgba(243, 45, 66, 0.14);
+      font-size: 28px;
+    }
+
+    .result-dialog h2 {
+      margin: 0 0 7px;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .result-dialog p {
+      margin: 0;
+      color: #c1bec6;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .result-amount {
+      display: block;
+      margin-top: 8px;
+      color: #77e09d;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .result-close {
+      width: 100%;
+      min-height: 45px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 112, 124, 0.48);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      color: #fff;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    @media (max-width: 760px) {
+      .game-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .bet-panel {
+        padding: 14px;
+      }
+
+      .wallet-note,
+      .hint {
+        margin-top: 9px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .topbar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .back-button {
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .balance {
+        gap: 5px;
+        padding: 0 9px;
+      }
+
+      .game-card {
+        padding-right: 9px;
+        padding-left: 9px;
+      }
+
+      .slot {
+        min-height: 30px;
+        border-radius: 6px;
+        font-size: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back-button" href="index.html" aria-label="Назад на главную">
+        <span class="back-arrow" aria-hidden="true">‹</span> Назад
+      </a>
+      <h1 class="page-title"><span>ZERO</span> PLINKO</h1>
+      <div class="balance" aria-label="Баланс" aria-live="polite">
+        <span class="balance-coin" aria-hidden="true">₽</span>
+        <span id="balanceValue">-</span>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <section class="game-card" aria-labelledby="boardTitle">
+        <div class="board-heading">
+          <h2 id="boardTitle">Игровое поле</h2>
+          <span>8 рядов · 9 слотов</span>
+        </div>
+        <div class="board">
+          <canvas id="plinkoCanvas" role="img" aria-label="Шарик падает по полю с неоновыми колышками"></canvas>
+          <div class="slots" id="slots" aria-label="Слоты с множителями"></div>
+        </div>
+      </section>
+
+      <section class="bet-panel" aria-label="Управление ставкой">
+        <div class="bet-heading">
+          <span>Ваша ставка</span>
+        </div>
+        <label class="amount-label" for="betAmount">Сумма в рублях</label>
+        <div class="bet-controls">
+          <button class="bet-adjust" id="decreaseBet" type="button" aria-label="Уменьшить ставку">−</button>
+          <input class="bet-amount" id="betAmount" type="number" min="1" max="10000" step="1" inputmode="decimal" value="25">
+          <button class="bet-adjust" id="increaseBet" type="button" aria-label="Увеличить ставку">+</button>
+        </div>
+        <div class="quick-bets" aria-label="Быстрый выбор ставки">
+          <button class="quick-bet" type="button" data-amount="25">25 ₽</button>
+          <button class="quick-bet" type="button" data-amount="50">50 ₽</button>
+          <button class="quick-bet" type="button" data-amount="100">100 ₽</button>
+        </div>
+        <button class="bet-button" id="betButton" type="button">СДЕЛАТЬ СТАВКУ</button>
+        <p class="wallet-note" id="walletNote">Виртуальный баланс: 1 000 ₽.</p>
+        <p class="status-line" id="statusLine" aria-live="polite">Выберите ставку и нажмите кнопку, чтобы запустить шарик.</p>
+        <p class="hint"><span class="hint-icon" aria-hidden="true">✦</span><span>Чем дальше от центра слот, тем выше множитель — и тем сложнее туда попасть.</span></p>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <a class="nav-item" href="index.html" data-nav="casino">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-6h6v6"/></svg>
+      <span>Казино</span>
+    </a>
+    <a class="nav-item" href="bonus.html" data-nav="bonus">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V6z"/></svg>
+      <span>Бонусы</span>
+    </a>
+    <a class="nav-item" href="deposit.html" data-nav="deposit">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h14A2.5 2.5 0 0 1 20.5 9v9A2.5 2.5 0 0 1 18 20.5H5A2.5 2.5 0 0 1 2.5 18V6a2.5 2.5 0 0 1 2.5-2.5h12"/><path d="M16 12h4.5v4H16a2 2 0 0 1 0-4z"/></svg>
+      <span>Пополнить</span>
+    </a>
+    <a class="nav-item" href="index.html#winners" data-nav="invite">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5 2.1 0 3.7.6 4.8 1.8M16 8h6m-3-3 3 3-3 3"/></svg>
+      <span>Пригласить</span>
+    </a>
+    <a class="nav-item" href="profile.html" data-nav="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+
+  <div class="dialog-backdrop" id="resultBackdrop" hidden>
+    <section class="result-dialog" role="alertdialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultMessage">
+      <div class="result-icon" id="resultIcon" aria-hidden="true">🟡</div>
+      <h2 id="resultTitle">Результат</h2>
+      <p id="resultMessage"></p>
+      <strong class="result-amount" id="resultAmount"></strong>
+      <button class="result-close" id="resultClose" type="button">Продолжить</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEMO_MODE = localStorage.getItem("isDemo") === "true";
+      const currency = localStorage.getItem("currentCurrency") || "RUB";
+      const rate = Number(localStorage.getItem("currentRate")) || 1;
+      const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
+      const ROWS = 8;
+      const MULTIPLIERS = [10, 3, 1.5, 0.5, 0.2, 0.5, 1.5, 3, 10];
+      const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+      const ANIMATION_STEP_MS = 230;
+      const canvas = document.getElementById("plinkoCanvas");
+      const context = canvas.getContext("2d");
+      const slotsElement = document.getElementById("slots");
+      const balanceValue = document.getElementById("balanceValue");
+      const walletNote = document.getElementById("walletNote");
+      const betAmount = document.getElementById("betAmount");
+      const betButton = document.getElementById("betButton");
+      const statusLine = document.getElementById("statusLine");
+      const resultBackdrop = document.getElementById("resultBackdrop");
+      const resultIcon = document.getElementById("resultIcon");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultMessage = document.getElementById("resultMessage");
+      const resultAmount = document.getElementById("resultAmount");
+      const resultClose = document.getElementById("resultClose");
+      const balanceDisplay = document.querySelector(".balance");
+      const betLabel = document.querySelector(".amount-label");
+      const slotElements = [];
+
+      let visualBalance = 0;
+      let balanceReady = false;
+      let isBetPending = false;
+      let isDropping = false;
+      let animationFrame = 0;
+      let currentBall = null;
+      let modalReturnFocus = null;
+      let boardMetrics = null;
+      let pendingOutcome = null;
+
+      function displayCurrencySymbol() {
+        return DEMO_MODE ? currencySymbol : "₽";
+      }
+
+      function displayCurrencyName() {
+        if (!DEMO_MODE || currency === "RUB") return "рублях";
+        return currency === "USD" ? "долларах" : "евро";
+      }
+
+      function toRubles(amount) {
+        return amount * (DEMO_MODE ? rate : 1);
+      }
+
+      function fromRubles(amount) {
+        return amount / (DEMO_MODE ? rate : 1);
+      }
+
+      function readDemoBalance() {
+        const savedBalance = localStorage.getItem("demoBalance");
+        if (savedBalance === null) {
+          localStorage.setItem("demoBalance", "10000");
+          return 10000;
+        }
+        const balance = Number(savedBalance);
+        if (!Number.isFinite(balance) || balance < 0) {
+          throw new TypeError("В localStorage сохранён некорректный демо-баланс.");
+        }
+        return balance;
+      }
+
+      function formatRubles(amount) {
+        return new Intl.NumberFormat("ru-RU", {
+          minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+      }
+
+      function renderBalance() {
+        if (DEMO_MODE) {
+          balanceValue.textContent = balanceReady ? formatRubles(visualBalance) : "…";
+        } else if (window.Telegram?.WebApp?.initData) {
+          balanceValue.textContent = balanceReady ? formatRubles(visualBalance) : "…";
+        } else {
+          balanceValue.textContent = "-";
+        }
+        balanceDisplay.querySelector(".balance-coin").textContent = displayCurrencySymbol();
+        balanceDisplay.setAttribute(
+          "aria-label",
+          balanceReady ? `Баланс: ${formatRubles(visualBalance)} ${displayCurrencySymbol()}` : "Баланс"
+        );
+        walletNote.textContent = DEMO_MODE
+          ? "Демо-баланс хранится только в этом браузере."
+          : window.Telegram?.WebApp?.initData
+          ? "Ставки и выигрыши обрабатываются сервером."
+          : "Откройте игру через Telegram, чтобы загрузить баланс и играть.";
+      }
+
+      function setStatus(message, isError = false) {
+        statusLine.textContent = message;
+        statusLine.classList.toggle("is-error", isError);
+      }
+
+      function setControlsDisabled(disabled) {
+        betButton.disabled = disabled;
+        document.querySelectorAll(".bet-adjust, .quick-bet").forEach((button) => {
+          button.disabled = disabled;
+        });
+      }
+
+      function createSlots() {
+        MULTIPLIERS.forEach((multiplier, index) => {
+          const slot = document.createElement("div");
+          const hue = 5 + (4 - Math.abs(index - 4)) * 10.75;
+          slot.className = "slot";
+          slot.style.setProperty("--slot-hue", String(hue));
+          slot.textContent = `x${multiplier}`;
+          slot.setAttribute("aria-label", `Слот с множителем ${multiplier}`);
+          slotsElement.append(slot);
+          slotElements.push(slot);
+        });
+      }
+
+      function resizeBoard() {
+        const bounds = canvas.getBoundingClientRect();
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(bounds.width * pixelRatio);
+        canvas.height = Math.round(bounds.height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const width = bounds.width;
+        const height = bounds.height;
+        const slotWidth = (width - 34) / MULTIPLIERS.length;
+        const centerX = width / 2;
+        const topY = 22;
+        const rowGap = (height - 66) / ROWS;
+        boardMetrics = { width, height, slotWidth, centerX, topY, rowGap };
+        drawBoard();
+      }
+
+      function pegPosition(row, position) {
+        const { centerX, slotWidth, topY, rowGap } = boardMetrics;
+        return {
+          x: centerX + (2 * position - row) * slotWidth / 2,
+          y: topY + row * rowGap
+        };
+      }
+
+      function drawBoard() {
+        if (!boardMetrics) return;
+
+        const { width, height } = boardMetrics;
+        context.clearRect(0, 0, width, height);
+
+        for (let row = 0; row < ROWS; row += 1) {
+          for (let position = 0; position <= row; position += 1) {
+            const peg = pegPosition(row, position);
+            const radius = Math.max(2.1, Math.min(3.2, width / 150));
+            context.beginPath();
+            context.arc(peg.x, peg.y, radius + 2.2, 0, Math.PI * 2);
+            context.fillStyle = "rgba(255, 48, 69, 0.10)";
+            context.fill();
+            context.beginPath();
+            context.arc(peg.x, peg.y, radius, 0, Math.PI * 2);
+            context.fillStyle = "#ff7583";
+            context.shadowColor = "rgba(255, 54, 75, 0.85)";
+            context.shadowBlur = 9;
+            context.fill();
+            context.shadowBlur = 0;
+          }
+        }
+
+        if (currentBall) {
+          const ballRadius = Math.max(5, Math.min(7, width / 70));
+          context.beginPath();
+          context.arc(currentBall.x, currentBall.y, ballRadius + 5, 0, Math.PI * 2);
+          context.fillStyle = "rgba(255, 211, 105, 0.16)";
+          context.fill();
+          context.beginPath();
+          context.arc(currentBall.x, currentBall.y, ballRadius, 0, Math.PI * 2);
+          context.fillStyle = "#ffe18a";
+          context.shadowColor = "#ffb72e";
+          context.shadowBlur = 18;
+          context.fill();
+          context.shadowBlur = 0;
+          context.beginPath();
+          context.arc(currentBall.x - ballRadius * 0.28, currentBall.y - ballRadius * 0.3, ballRadius * 0.23, 0, Math.PI * 2);
+          context.fillStyle = "#fff8d8";
+          context.fill();
+        }
+      }
+
+      function showResult(slotIndex, stake, multiplier, payout, balance) {
+        visualBalance = balance;
+        balanceReady = true;
+        if (DEMO_MODE) localStorage.setItem("demoBalance", String(balance));
+        renderBalance();
+
+        slotElements.forEach((slot, index) => {
+          slot.classList.toggle("is-winner", index === slotIndex);
+        });
+
+        const won = payout >= stake;
+        resultIcon.textContent = won ? "✨" : "🎯";
+        resultTitle.textContent = won ? "Есть результат!" : "В следующий раз повезёт";
+        resultMessage.textContent = `Шарик упал в слот x${multiplier}.`;
+        resultAmount.textContent = `Выигрыш: ${formatRubles(payout)} ${displayCurrencySymbol()}`;
+        resultAmount.style.color = won ? "#77e09d" : "#ff8a95";
+        modalReturnFocus = betButton;
+        resultBackdrop.hidden = false;
+        resultClose.focus();
+        setStatus(`Слот x${multiplier} · выигрыш ${formatRubles(payout)} ${displayCurrencySymbol()}`);
+      }
+
+      function finishDrop(slotIndex) {
+        isDropping = false;
+        currentBall = null;
+        drawBoard();
+        setControlsDisabled(false);
+        const { stake, multiplier, payout, balance } = pendingOutcome;
+        pendingOutcome = null;
+        showResult(slotIndex, stake, multiplier, payout, balance);
+      }
+
+      function animateDrop(timestamp) {
+        if (!currentBall) return;
+
+        const progress = Math.min((timestamp - currentBall.stepStartedAt) / ANIMATION_STEP_MS, 1);
+        const easedProgress = 1 - (1 - progress) * (1 - progress);
+        currentBall.x = currentBall.fromX + (currentBall.toX - currentBall.fromX) * easedProgress;
+        currentBall.y = currentBall.fromY + (currentBall.toY - currentBall.fromY) * easedProgress;
+        drawBoard();
+
+        if (progress < 1) {
+          animationFrame = window.requestAnimationFrame(animateDrop);
+          return;
+        }
+
+        currentBall.position = currentBall.nextPosition;
+        currentBall.row += 1;
+
+        if (currentBall.row === ROWS) {
+          finishDrop(currentBall.position);
+          return;
+        }
+
+        const peg = pegPosition(currentBall.row, currentBall.position);
+        const direction = currentBall.path[currentBall.row];
+        const nextPeg = pegPosition(currentBall.row + 1, currentBall.position + direction);
+        currentBall.fromX = peg.x;
+        currentBall.fromY = peg.y;
+        currentBall.toX = nextPeg.x;
+        currentBall.toY = nextPeg.y;
+        currentBall.nextPosition = currentBall.position + direction;
+        currentBall.stepStartedAt = timestamp;
+        animationFrame = window.requestAnimationFrame(animateDrop);
+      }
+
+      function startDrop(stake, outcome) {
+        isDropping = true;
+        pendingOutcome = { ...outcome, stake };
+        slotElements.forEach((slot) => slot.classList.remove("is-winner"));
+        visualBalance = outcome.balanceAfterBet;
+        renderBalance();
+        setControlsDisabled(true);
+        setStatus("Шарик в пути — удачи!");
+
+        const firstPeg = pegPosition(0, 0);
+        const firstDirection = outcome.path[0];
+        const nextPeg = pegPosition(1, firstDirection);
+        currentBall = {
+          x: firstPeg.x,
+          y: firstPeg.y,
+          fromX: firstPeg.x,
+          fromY: firstPeg.y,
+          toX: nextPeg.x,
+          toY: nextPeg.y,
+          row: 0,
+          position: 0,
+          nextPosition: firstDirection,
+          stepStartedAt: performance.now(),
+          stake,
+          path: outcome.path
+        };
+        animationFrame = window.requestAnimationFrame(animateDrop);
+      }
+
+      function readStake() {
+        const stakeText = betAmount.value.trim();
+        const stake = Number(stakeText);
+        if (!/^\d+(?:\.\d{1,2})?$/.test(stakeText) || !Number.isFinite(stake) || stake < 1 || stake > 10000) {
+          setStatus(`Введите ставку от 1 до 10 000 ${displayCurrencySymbol()}.`, true);
+          betAmount.focus();
+          return null;
+        }
+        return stake;
+      }
+
+      async function loadBalance() {
+        if (DEMO_MODE) {
+          visualBalance = readDemoBalance();
+          balanceReady = true;
+          renderBalance();
+          setStatus("Демо-баланс загружен.");
+          setControlsDisabled(false);
+          return;
+        }
+
+        const telegram = window.Telegram?.WebApp;
+        const authData = telegram?.initData;
+
+        if (!authData) {
+          visualBalance = 0;
+          balanceReady = false;
+          renderBalance();
+          setControlsDisabled(true);
+          setStatus("Откройте игру через Telegram, чтобы играть.", true);
+          return;
+        }
+
+        renderBalance();
+        setControlsDisabled(true);
+        setStatus("Загружаем баланс Telegram…");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/user`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ _auth: authData })
+          });
+          const result = await response.json();
+          if (!response.ok || result.ok !== true || !Number.isFinite(result.balance)) {
+            throw new Error(result.error || "Не удалось загрузить баланс.");
+          }
+
+          visualBalance = Math.max(0, result.balance);
+          balanceReady = true;
+          renderBalance();
+          setStatus("Баланс загружен.");
+        } catch (error) {
+          balanceReady = false;
+          balanceValue.textContent = "-";
+          walletNote.textContent = "Баланс не загружен — ставки временно недоступны.";
+          setStatus(error.message || "Не удалось загрузить баланс. Обновите страницу.", true);
+        } finally {
+          setControlsDisabled(!balanceReady);
+        }
+      }
+
+      function showErrorPopup(title, message) {
+        resultIcon.textContent = "⚠️";
+        resultTitle.textContent = title;
+        resultMessage.textContent = message;
+        resultAmount.textContent = "";
+        modalReturnFocus = betButton;
+        resultBackdrop.hidden = false;
+        resultClose.focus();
+      }
+
+      function isValidPlinkoOutcome(result, stake) {
+        return result?.ok === true
+          && Array.isArray(result.path)
+          && result.path.length === ROWS
+          && result.path.every((direction) => direction === 0 || direction === 1)
+          && Number.isInteger(result.slot_index)
+          && result.slot_index === result.path.reduce((sum, direction) => sum + direction, 0)
+          && result.slot_index >= 0
+          && result.slot_index < MULTIPLIERS.length
+          && result.multiplier === MULTIPLIERS[result.slot_index]
+          && Number.isFinite(result.payout)
+          && result.payout >= 0
+          && Number.isFinite(result.balance_after_bet)
+          && result.balance_after_bet >= 0
+          && Number.isFinite(result.balance)
+          && result.balance >= 0
+          && result.payout === Math.round(stake * result.multiplier * 100) / 100;
+      }
+
+      async function placeBet() {
+        if (isDropping || isBetPending || !balanceReady) return;
+        const stake = readStake();
+        if (stake === null) return;
+
+        const authData = window.Telegram?.WebApp?.initData;
+        if (!DEMO_MODE && !authData) {
+          showErrorPopup("Вход через Telegram", "Откройте игру через Telegram, чтобы сделать ставку.");
+          return;
+        }
+
+        isBetPending = true;
+        setControlsDisabled(true);
+        setStatus(DEMO_MODE ? "Списываем демо-ставку…" : "Проверяем ставку…");
+        try {
+          if (DEMO_MODE) {
+            const balance = readDemoBalance();
+            if (toRubles(stake) > toRubles(balance)) {
+              setControlsDisabled(false);
+              setStatus("Недостаточно средств для этой ставки.", true);
+              showErrorPopup("Недостаточно средств", "Сумма ставки превышает демо-баланс.");
+              return;
+            }
+            const path = Array.from({ length: ROWS }, () => Math.random() < 0.5 ? 0 : 1);
+            const slotIndex = path.reduce((sum, direction) => sum + direction, 0);
+            const multiplier = MULTIPLIERS[slotIndex];
+            const payout = Math.round(fromRubles(toRubles(stake) * multiplier) * 100) / 100;
+            const balanceAfterBet = balance - stake;
+            localStorage.setItem("demoBalance", String(balanceAfterBet));
+            startDrop(stake, {
+              path,
+              multiplier,
+              payout,
+              balanceAfterBet,
+              balance: balanceAfterBet + payout
+            });
+          } else {
+            const response = await fetch(`${API_BASE_URL}/api/plinko`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ _auth: authData, amount: stake })
+            });
+            const result = await response.json();
+
+            if (result?.ok === false) {
+              setControlsDisabled(false);
+              const insufficientFunds = result.error === "Мало денег" || result.error === "Недостаточно средств";
+              setStatus(insufficientFunds ? "Недостаточно средств для этой ставки." : "Ставка не принята.", true);
+              showErrorPopup(
+                insufficientFunds ? "Недостаточно средств" : "Ставка не принята",
+                result.error || "Не удалось выполнить ставку."
+              );
+              return;
+            }
+            if (!response.ok || !isValidPlinkoOutcome(result, stake)) {
+              throw new Error(result?.error || "Сервер вернул некорректный результат.");
+            }
+
+            startDrop(stake, {
+              path: result.path,
+              multiplier: result.multiplier,
+              payout: result.payout,
+              balanceAfterBet: result.balance_after_bet,
+              balance: result.balance
+            });
+          }
+        } catch (error) {
+          console.error("Не удалось выполнить ставку Plinko.", error);
+          await loadBalance();
+          showErrorPopup("Ошибка игры", error.message || "Не удалось связаться с сервером. Попробуйте позже.");
+        } finally {
+          isBetPending = false;
+          if (!isDropping) setControlsDisabled(!balanceReady);
+        }
+      }
+
+      document.getElementById("decreaseBet").addEventListener("click", () => {
+        betAmount.value = String(Math.max(1, (Number(betAmount.value) || 1) - 10));
+      });
+
+      document.getElementById("increaseBet").addEventListener("click", () => {
+        betAmount.value = String(Math.min(10000, (Number(betAmount.value) || 0) + 10));
+      });
+
+      document.querySelectorAll(".quick-bet").forEach((button) => {
+        button.addEventListener("click", () => {
+          betAmount.value = button.dataset.amount;
+        });
+      });
+
+      betButton.addEventListener("click", placeBet);
+      betLabel.textContent = `Сумма в ${displayCurrencyName()}`;
+      betAmount.setAttribute(
+        "aria-label",
+        `Сумма ставки в ${displayCurrencyName()}`
+      );
+      document.querySelectorAll(".quick-bet").forEach((button) => {
+        button.textContent = `${button.dataset.amount} ${displayCurrencySymbol()}`;
+      });
+
+      betAmount.addEventListener("input", () => {
+        if (!statusLine.classList.contains("is-error")) return;
+        setStatus("Выберите ставку и нажмите кнопку, чтобы запустить шарик.");
+      });
+
+      function closeResult() {
+        resultBackdrop.hidden = true;
+        slotElements.forEach((slot) => slot.classList.remove("is-winner"));
+        modalReturnFocus?.focus();
+      }
+
+      resultClose.addEventListener("click", closeResult);
+      resultBackdrop.addEventListener("click", (event) => {
+        if (event.target === resultBackdrop) closeResult();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !resultBackdrop.hidden) closeResult();
+      });
+
+      const currentPage = window.location.pathname.split("/").pop() || "index.html";
+      const currentTab = {
+        "index.html": "casino",
+        "mines.html": "casino",
+        "plinko.html": "casino",
+        "bonus.html": "bonus",
+        "deposit.html": "deposit",
+        "invite.html": "invite"
+      }[currentPage] || "casino";
+      document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
+        if (item.dataset.nav === currentTab) item.setAttribute("aria-current", "page");
+      });
+
+      createSlots();
+      resizeBoard();
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resizeBoard).observe(canvas);
+      } else {
+        window.addEventListener("resize", resizeBoard);
+      }
+
+      window.addEventListener("beforeunload", () => {
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      }, { once: true });
+
+      loadBalance();
+    })();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

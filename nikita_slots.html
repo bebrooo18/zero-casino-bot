@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080809">
+  <title>NIKITA SLOTS — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080809;
+      --panel: #111114;
+      --line: #30272a;
+      --text: #f7f3f4;
+      --muted: #9c9295;
+      --red: #ff263f;
+      --red-dark: #9e1023;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(152, 13, 34, 0.18), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, a { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+
+    .screen {
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    .lock-screen {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .lock-card {
+      width: min(100%, 390px);
+      padding: clamp(24px, 7vw, 38px);
+      border: 1px solid rgba(255, 38, 63, 0.32);
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(25, 16, 19, 0.98), rgba(12, 12, 15, 0.98));
+      box-shadow: 0 0 22px rgba(255, 38, 63, 0.13), 0 24px 80px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    .lock-title, .page-title {
+      margin: 0;
+      color: var(--red);
+      font-weight: 950;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 8px rgba(255, 38, 63, 0.8), 0 0 25px rgba(255, 38, 63, 0.4);
+    }
+
+    .lock-title {
+      font-size: clamp(22px, 6vw, 30px);
+      line-height: 1.2;
+    }
+
+    .lock-caption {
+      margin: 12px 0 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .password-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .password-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid #443138;
+      border-radius: 12px;
+      background: #09090b;
+      color: var(--text);
+      text-align: center;
+      letter-spacing: 0.12em;
+    }
+
+    .primary-button {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1px solid rgba(255, 130, 143, 0.38);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff3b52, #bf1028);
+      box-shadow: 0 0 18px rgba(255, 38, 63, 0.22);
+      color: white;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 140ms ease, transform 140ms ease;
+    }
+
+    .primary-button:not(:disabled):hover { filter: brightness(1.12); }
+    .primary-button:not(:disabled):active { transform: scale(0.985); }
+    .primary-button:disabled { cursor: wait; opacity: 0.65; }
+
+    .game-menu, .slot-screen {
+      padding: max(20px, env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto 34px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #141316;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-link:hover { border-color: rgba(255, 38, 63, 0.65); }
+
+    .page-title {
+      text-align: center;
+      font-size: clamp(25px, 6vw, 38px);
+    }
+
+    .game-grid {
+      display: grid;
+      width: min(100%, 900px);
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      gap: 16px;
+      margin: 26px auto 0;
+    }
+
+    .game-card {
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid #38292e;
+      border-radius: 17px;
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .game-card:not(.placeholder-card):hover {
+      transform: translateY(-3px);
+      border-color: var(--red);
+      box-shadow: 0 0 22px rgba(255, 38, 63, 0.2);
+    }
+
+    .placeholder-card {
+      cursor: default;
+    }
+
+    .placeholder-title {
+      display: block;
+      padding: 18px 15px 4px;
+      font-size: 17px;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+    }
+
+    .placeholder-message {
+      margin: 0;
+      padding: 4px 15px 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .game-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1.25;
+      object-fit: cover;
+    }
+
+    .game-card-name {
+      display: block;
+      padding: 14px 15px 16px;
+      font-size: 15px;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+    }
+
+    .category-list {
+      display: grid;
+      width: min(100%, 620px);
+      gap: 14px;
+      margin: 26px auto 0;
+    }
+
+    .category-button {
+      min-height: 64px;
+      padding: 14px 18px;
+      border: 1px solid rgba(255, 38, 63, 0.5);
+      border-radius: 15px;
+      background: linear-gradient(110deg, #1b1115, #101013 72%);
+      box-shadow: inset 0 0 18px rgba(255, 38, 63, 0.06), 0 0 17px rgba(255, 38, 63, 0.12);
+      color: var(--red);
+      font-size: clamp(16px, 4vw, 21px);
+      font-weight: 950;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-shadow: 0 0 8px rgba(255, 38, 63, 0.7), 0 0 20px rgba(255, 38, 63, 0.35);
+      cursor: pointer;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .category-button:hover {
+      transform: translateY(-2px);
+      border-color: var(--red);
+      box-shadow: inset 0 0 20px rgba(255, 38, 63, 0.1), 0 0 24px rgba(255, 38, 63, 0.22);
+    }
+
+    .category-screen {
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    .category-screen .page-title {
+      margin: 0;
+    }
+
+    .category-screen .back-link {
+      margin-bottom: 20px;
+    }
+
+    .empty-category {
+      margin: 26px auto 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .slot-content {
+      width: min(100%, 590px);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .slot-content .topbar { margin-bottom: 30px; }
+    .slot-content .page-title { flex: 1; text-align: right; font-size: clamp(20px, 5vw, 27px); }
+
+    .multiplier-panel {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+
+    .multiplier-chip {
+      min-width: 76px;
+      padding: 9px 13px;
+      border: 1px solid rgba(255, 207, 100, 0.62);
+      border-radius: 11px;
+      background: linear-gradient(145deg, #34260f, #17120a);
+      box-shadow: inset 0 0 12px rgba(255, 202, 85, 0.08), 0 0 13px rgba(255, 190, 56, 0.12);
+      color: #ffe29a;
+      font-size: 15px;
+      font-weight: 950;
+      text-shadow: 0 0 9px rgba(255, 193, 66, 0.55);
+    }
+
+    .slot-machine {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(7px, 2vw, 12px);
+      padding: clamp(12px, 3.5vw, 20px);
+      border: 2px solid #d5a846;
+      border-radius: 23px;
+      background:
+        linear-gradient(145deg, rgba(255, 213, 112, 0.08), transparent 35%),
+        linear-gradient(145deg, #1a1417, #0b0b0d);
+      box-shadow:
+        inset 0 0 0 3px rgba(255, 214, 125, 0.08),
+        inset 0 0 28px rgba(255, 38, 63, 0.08),
+        0 0 0 1px rgba(255, 218, 132, 0.3),
+        0 0 30px rgba(255, 190, 56, 0.16),
+        0 0 38px rgba(255, 38, 63, 0.1);
+    }
+
+    .slot-cell {
+      display: grid;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 217, 134, 0.44);
+      border-radius: 13px;
+      background: radial-gradient(circle, #211c1c, #080809 72%);
+      box-shadow: inset 0 0 17px rgba(0, 0, 0, 0.82), 0 0 8px rgba(255, 198, 71, 0.08);
+      transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .slot-cell img {
+      display: block;
+      width: 78%;
+      height: 78%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .slot-cell.is-spinning img {
+      animation: reel-blur 95ms linear infinite alternate;
+      filter: blur(1.5px) brightness(1.12);
+    }
+
+    .slot-cell.is-winning {
+      transform: scale(1.035);
+      border-color: #ffe28c;
+      box-shadow: inset 0 0 16px rgba(255, 222, 129, 0.13), 0 0 18px rgba(255, 208, 89, 0.5);
+    }
+
+    @keyframes reel-blur {
+      from { transform: translateY(-5px) scale(0.96); }
+      to { transform: translateY(5px) scale(1.02); }
+    }
+
+    .slot-status {
+      min-height: 26px;
+      margin: 16px 0;
+      color: #d3c7ca;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .bet-controls {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      align-items: center;
+      gap: 10px;
+      width: min(100%, 350px);
+      margin: 0 auto 15px;
+    }
+
+    .account-balance {
+      display: flex;
+      width: min(100%, 350px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 auto 13px;
+      padding: 11px 14px;
+      border: 1px solid rgba(255, 207, 100, 0.3);
+      border-radius: 12px;
+      background: rgba(18, 15, 11, 0.82);
+      color: #bcb2a1;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .account-balance-value {
+      color: #ffe29a;
+      font-size: 15px;
+      font-weight: 950;
+      text-shadow: 0 0 9px rgba(255, 193, 66, 0.35);
+    }
+
+    .bet-step, .bet-input {
+      min-width: 0;
+      min-height: 45px;
+      border: 1px solid #765b2e;
+      border-radius: 12px;
+      background: #100e0b;
+      color: #fff1ca;
+    }
+
+    .bet-step {
+      color: #ffd26e;
+      font-size: 23px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .bet-step:hover { border-color: #f0c35c; }
+    .bet-input { width: 100%; padding: 0 12px; text-align: center; font-weight: 850; }
+
+    .spin-button {
+      display: grid;
+      width: clamp(120px, 36vw, 154px);
+      aspect-ratio: 1;
+      min-height: 0;
+      place-items: center;
+      margin: 0 auto;
+      padding: 12px;
+      border: 3px solid #ffd66f;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 25%, #ff6977, transparent 43%),
+        linear-gradient(145deg, #fa304a, #8e0d20);
+      box-shadow:
+        inset 0 0 0 4px rgba(255, 233, 167, 0.14),
+        0 0 0 4px rgba(201, 145, 46, 0.2),
+        0 0 25px rgba(255, 38, 63, 0.38),
+        0 0 23px rgba(255, 202, 75, 0.16);
+      color: #fff5dc;
+      font-size: clamp(14px, 4vw, 17px);
+      font-weight: 1000;
+      letter-spacing: 0.07em;
+      text-shadow: 0 2px 6px rgba(65, 0, 10, 0.8);
+    }
+
+    .spin-button:not(:disabled):hover { filter: brightness(1.12); }
+    .spin-button:disabled { filter: grayscale(0.35); }
+
+    .popup-card.is-win {
+      border-color: rgba(255, 207, 100, 0.78);
+      box-shadow: 0 0 35px rgba(255, 197, 62, 0.24), 0 22px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .popup-card.is-win .popup-title { color: #ffda7a; text-shadow: 0 0 13px rgba(255, 191, 55, 0.48); }
+
+    .popup-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(6px);
+    }
+
+    .popup-card {
+      width: min(100%, 340px);
+      padding: 25px 22px 20px;
+      border: 1px solid rgba(255, 38, 63, 0.48);
+      border-radius: 19px;
+      background: linear-gradient(150deg, #211519, #101013 72%);
+      box-shadow: 0 0 30px rgba(255, 38, 63, 0.18), 0 22px 70px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .popup-icon { margin-bottom: 8px; font-size: 30px; }
+    .popup-title { margin: 0 0 9px; font-size: 21px; font-weight: 950; }
+    .popup-message { margin: 0 0 19px; color: #c9bec1; font-size: 14px; line-height: 1.5; }
+    .popup-card .primary-button { width: 100%; min-height: 43px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="screen game-menu" id="gameMenu" aria-labelledby="menuTitle" hidden>
+      <header class="topbar">
+        <a class="back-link" href="index.html" aria-label="Выйти на главную"><span aria-hidden="true">←</span> Выйти</a>
+        <span aria-hidden="true"></span>
+      </header>
+      <h1 class="page-title" id="menuTitle">СЕКРЕТНЫЕ ИГРЫ</h1>
+      <div class="category-list" id="categoryChoices" aria-label="Выбор раздела">
+        <button class="category-button" id="secretsCategoryButton" type="button">SECRETS OF ZEROCASINO</button>
+        <button class="category-button" id="antonCategoryButton" type="button">ANTON GAMES</button>
+        <button class="category-button" id="nikitaCategoryButton" type="button">NIKITA GAMES</button>
+      </div>
+
+      <section class="category-screen" id="secretsList" aria-labelledby="secretsTitle" hidden>
+        <button class="back-link" id="backFromSecrets" type="button"><span aria-hidden="true">←</span> Назад</button>
+        <h2 class="page-title" id="secretsTitle">SECRETS OF ZEROCASINO</h2>
+        <div class="game-grid">
+          <article class="game-card placeholder-card">
+            <strong class="placeholder-title">???</strong>
+            <p class="placeholder-message">Скоро здесь появится что-то особенное</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="category-screen" id="antonList" aria-labelledby="antonTitle" hidden>
+        <button class="back-link" id="backFromAnton" type="button"><span aria-hidden="true">←</span> Назад</button>
+        <h2 class="page-title" id="antonTitle">ANTON GAMES</h2>
+        <div class="game-grid">
+          <button class="game-card" id="memeSlotsCard" type="button" aria-label="Открыть игру NIKITA SLOTS">
+            <img src="nikita1.jpg" alt="NIKITA SLOTS">
+            <span class="game-card-name">NIKITA SLOTS</span>
+          </button>
+          <a class="game-card" href="nikita_dice.html" aria-label="Открыть игру NIKITA DICE">
+            <img src="nikita3.jpg" alt="NIKITA DICE">
+            <span class="game-card-name">NIKITA DICE</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="category-screen" id="nikitaList" aria-labelledby="nikitaTitle" hidden>
+        <button class="back-link" id="backFromNikita" type="button"><span aria-hidden="true">←</span> Назад</button>
+        <h2 class="page-title" id="nikitaTitle">NIKITA GAMES</h2>
+        <p class="empty-category">Пока здесь нет игр.</p>
+      </section>
+    </section>
+
+    <section class="screen slot-screen" id="slotScreen" aria-labelledby="slotTitle">
+      <div class="slot-content">
+        <header class="topbar">
+          <button class="back-link" id="backToMenu" type="button" aria-label="Назад в меню Никиты"><span aria-hidden="true">←</span> Назад</button>
+          <h1 class="page-title" id="slotTitle">NIKITA SLOTS</h1>
+        </header>
+        <div class="multiplier-panel" aria-label="Множители за совпадение">
+          <span class="multiplier-chip">x3</span>
+          <span class="multiplier-chip">x10</span>
+          <span class="multiplier-chip">x50</span>
+        </div>
+        <div class="slot-machine" id="slotMachine" role="grid" aria-label="NIKITA SLOTS — игровое поле 3 на 3">
+          <div class="slot-cell" role="gridcell"><img src="nikita1.jpg" alt="Символ 1"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita2.jpg" alt="Символ 2"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita3.jpg" alt="Символ 3"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita2.jpg" alt="Символ 2"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita3.jpg" alt="Символ 3"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita1.jpg" alt="Символ 1"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita3.jpg" alt="Символ 3"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita1.jpg" alt="Символ 1"></div>
+          <div class="slot-cell" role="gridcell"><img src="nikita2.jpg" alt="Символ 2"></div>
+        </div>
+        <p class="slot-status" id="slotStatus" aria-live="polite">Совпадение трёх символов в ряду приносит выигрыш</p>
+        <div class="account-balance" aria-live="polite">
+          <span>Баланс</span>
+          <span class="account-balance-value" id="accountBalance">-</span>
+        </div>
+        <div class="bet-controls" aria-label="Размер ставки">
+          <button class="bet-step" id="decreaseBet" type="button" aria-label="Уменьшить ставку">−</button>
+          <input class="bet-input" id="betAmount" type="text" value="1 000 000" inputmode="numeric" autocomplete="off" aria-label="Ставка в рублях">
+          <button class="bet-step" id="increaseBet" type="button" aria-label="Увеличить ставку">+</button>
+        </div>
+        <button class="primary-button spin-button" id="spinButton" type="button">КРУТИТЬ</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="popup-backdrop" id="popupBackdrop" hidden>
+    <section class="popup-card" role="alertdialog" aria-modal="true" aria-labelledby="popupTitle" aria-describedby="popupMessage">
+      <div class="popup-icon" id="popupIcon" aria-hidden="true">⛔</div>
+      <h2 class="popup-title" id="popupTitle">Доступ запрещен</h2>
+      <p class="popup-message" id="popupMessage">Неверный пароль.</p>
+      <form id="popupForm">
+        <input
+          class="password-input"
+          id="popupPasswordInput"
+          type="password"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Пароль"
+          aria-label="Пароль"
+          hidden
+        >
+        <button class="primary-button" id="popupClose" type="submit">Понятно</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const isDemo = localStorage.getItem("isDemo") === "true";
+      const currency = localStorage.getItem("currentCurrency") || "RUB";
+      const rate = Number(localStorage.getItem("currentRate")) || 1;
+      const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
+      const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+      const SYMBOLS = ["nikita1.jpg", "nikita2.jpg", "nikita3.jpg"];
+      const WIN_MULTIPLIERS = [3, 10, 50];
+      const MIN_STAKE = isDemo ? 1 : 1_000_000;
+      const MAX_STAKE = isDemo ? 10_000 : 100_000_000;
+      const STAKE_STEP = isDemo ? 1 : 1_000_000;
+      const gameMenu = document.getElementById("gameMenu");
+      const categoryChoices = document.getElementById("categoryChoices");
+      const categoryScreens = {
+        secrets: document.getElementById("secretsList"),
+        anton: document.getElementById("antonList"),
+        nikita: document.getElementById("nikitaList")
+      };
+      const slotScreen = document.getElementById("slotScreen");
+      const popupBackdrop = document.getElementById("popupBackdrop");
+      const popupIcon = document.getElementById("popupIcon");
+      const popupTitle = document.getElementById("popupTitle");
+      const popupMessage = document.getElementById("popupMessage");
+      const popupClose = document.getElementById("popupClose");
+      const popupForm = document.getElementById("popupForm");
+      const popupPasswordInput = document.getElementById("popupPasswordInput");
+      const popupCard = document.querySelector(".popup-card");
+      const slotCells = [...document.querySelectorAll(".slot-cell")];
+      const betAmount = document.getElementById("betAmount");
+      const accountBalance = document.getElementById("accountBalance");
+      const spinButton = document.getElementById("spinButton");
+      const slotStatus = document.getElementById("slotStatus");
+      let spinTimeout = 0;
+      let spinInterval = 0;
+      let spinPending = false;
+      let popupReturnFocus = null;
+      let passwordCategory = null;
+      let currentView = "menu";
+
+      function formatRubles(amount) {
+        return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 })
+          .format(amount)
+          .replace(/[\u00a0\u202f]/g, " ");
+      }
+
+      function displayCurrencySymbol() {
+        return isDemo ? currencySymbol : "₽";
+      }
+
+      function readDemoBalance() {
+        const savedBalance = localStorage.getItem("demoBalance");
+        if (savedBalance === null) {
+          const startingBalance = 10000 / rate;
+          localStorage.setItem("demoBalance", String(startingBalance));
+          return startingBalance;
+        }
+        const balance = Number(savedBalance);
+        if (!Number.isFinite(balance) || balance < 0) {
+          throw new TypeError("В localStorage сохранён некорректный демо-баланс.");
+        }
+        return balance;
+      }
+
+      function readStakeValue() {
+        const normalized = betAmount.value.replace(/[\s\u00a0\u202f]/g, "");
+        if (!/^\d+$/.test(normalized)) return null;
+        const stake = Number(normalized);
+        return Number.isSafeInteger(stake) ? stake : null;
+      }
+
+      function setStakeValue(amount) {
+        betAmount.value = formatRubles(amount);
+      }
+
+      betAmount.min = String(MIN_STAKE);
+      betAmount.max = String(MAX_STAKE);
+      if (isDemo) {
+        setStakeValue(MIN_STAKE);
+        betAmount.setAttribute(
+          "aria-label",
+          `Ставка в ${currency === "USD" ? "долларах" : currency === "EUR" ? "евро" : "рублях"}`
+        );
+      }
+
+      function setBalance(balance, persistDemoBalance = true) {
+        if (!Number.isFinite(balance) || balance < 0) {
+          throw new TypeError("Сервер вернул некорректный баланс.");
+        }
+        accountBalance.textContent = `${formatRubles(balance)} ${displayCurrencySymbol()}`;
+        if (isDemo && persistDemoBalance) {
+          localStorage.setItem("demoBalance", String(balance));
+        }
+      }
+
+      async function loadBalance() {
+        if (isDemo) {
+          try {
+            setBalance(readDemoBalance());
+          } catch (error) {
+            console.error("Не удалось загрузить демо-баланс NIKITA SLOTS.", error);
+            accountBalance.textContent = "-";
+            slotStatus.textContent = error.message || "Не удалось загрузить демо-баланс.";
+          }
+          return;
+        }
+
+        const authData = window.Telegram?.WebApp?.initData;
+        if (!authData) {
+          accountBalance.textContent = "-";
+          return;
+        }
+
+        accountBalance.textContent = "…";
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/user`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ _auth: authData })
+          });
+          const result = await response.json();
+          if (!response.ok || result?.ok !== true) {
+            throw new Error(result?.error || "Не удалось загрузить баланс.");
+          }
+          setBalance(result.balance);
+        } catch (error) {
+          console.error("Не удалось загрузить баланс NIKITA SLOTS.", error);
+          accountBalance.textContent = "-";
+        }
+      }
+
+      function showPopup(title, message, icon = "⛔", isWin = false) {
+        passwordCategory = null;
+        popupPasswordInput.hidden = true;
+        popupPasswordInput.value = "";
+        popupClose.textContent = "Понятно";
+        popupTitle.textContent = title;
+        popupMessage.textContent = message;
+        popupIcon.textContent = icon;
+        popupCard.classList.toggle("is-win", isWin);
+        popupReturnFocus = document.activeElement;
+        popupBackdrop.hidden = false;
+        popupClose.focus();
+      }
+
+      function closePopup() {
+        popupBackdrop.hidden = true;
+        popupCard.classList.remove("is-win");
+        passwordCategory = null;
+        popupPasswordInput.value = "";
+        popupPasswordInput.hidden = true;
+        if (popupReturnFocus instanceof HTMLElement && popupReturnFocus.isConnected) {
+          popupReturnFocus.focus();
+        }
+      }
+
+      function showMenu() {
+        window.location.href = "secret.html?category=nikita";
+      }
+
+      function showCategory(category) {
+        categoryChoices.hidden = true;
+        Object.entries(categoryScreens).forEach(([name, screen]) => {
+          screen.hidden = name !== category;
+        });
+        currentView = category;
+        categoryScreens[category].querySelector(".back-link").focus();
+      }
+
+      function showPasswordPrompt(category) {
+        passwordCategory = category;
+        popupTitle.textContent = "Введите пароль";
+        popupMessage.textContent = "Введите пароль, чтобы открыть этот раздел.";
+        popupIcon.textContent = "🔒";
+        popupPasswordInput.hidden = false;
+        popupPasswordInput.value = "";
+        popupClose.textContent = "Войти";
+        popupCard.classList.remove("is-win");
+        popupReturnFocus = document.activeElement;
+        popupBackdrop.hidden = false;
+        popupPasswordInput.focus();
+      }
+
+      function submitPopup(event) {
+        event.preventDefault();
+        if (!passwordCategory) {
+          closePopup();
+          return;
+        }
+
+        const passwords = { anton: "ANTON52", nikita: "4252671488" };
+        if (popupPasswordInput.value === passwords[passwordCategory]) {
+          const category = passwordCategory;
+          closePopup();
+          showCategory(category);
+          return;
+        }
+
+        popupTitle.textContent = "Неверный пароль";
+        popupMessage.textContent = "Попробуйте ещё раз.";
+        popupIcon.textContent = "⛔";
+        popupPasswordInput.value = "";
+        popupPasswordInput.focus();
+      }
+
+      function showSlots() {
+        gameMenu.hidden = true;
+        slotScreen.hidden = false;
+        currentView = "slots";
+        spinButton.focus();
+      }
+
+      document.getElementById("secretsCategoryButton").addEventListener("click", () => showCategory("secrets"));
+      document.getElementById("antonCategoryButton").addEventListener("click", () => showPasswordPrompt("anton"));
+      document.getElementById("nikitaCategoryButton").addEventListener("click", () => showPasswordPrompt("nikita"));
+      document.getElementById("backFromSecrets").addEventListener("click", showMenu);
+      document.getElementById("backFromAnton").addEventListener("click", showMenu);
+      document.getElementById("backFromNikita").addEventListener("click", showMenu);
+      document.getElementById("memeSlotsCard").addEventListener("click", showSlots);
+      document.getElementById("backToMenu").addEventListener("click", showMenu);
+
+      document.getElementById("decreaseBet").addEventListener("click", () => {
+        const current = Math.min(MAX_STAKE, Math.max(MIN_STAKE, readStakeValue() ?? MIN_STAKE));
+        setStakeValue(Math.max(MIN_STAKE, current - STAKE_STEP));
+      });
+
+      document.getElementById("increaseBet").addEventListener("click", () => {
+        const current = Math.min(MAX_STAKE, Math.max(MIN_STAKE, readStakeValue() ?? MIN_STAKE));
+        setStakeValue(Math.min(MAX_STAKE, current + STAKE_STEP));
+      });
+
+      betAmount.addEventListener("blur", () => {
+        const stake = readStakeValue();
+        if (stake !== null) {
+          setStakeValue(Math.min(MAX_STAKE, Math.max(MIN_STAKE, stake)));
+        }
+      });
+
+      function findWinningRows(result) {
+        const winningRows = [];
+        for (let row = 0; row < 3; row += 1) {
+          const firstIndex = row * 3;
+          if (result[firstIndex] === result[firstIndex + 1] && result[firstIndex] === result[firstIndex + 2]) {
+            winningRows.push(row);
+          }
+        }
+        return winningRows;
+      }
+
+      function isValidSpinResult(result, stake) {
+        if (
+          result?.ok !== true
+          || !Array.isArray(result.symbols)
+          || result.symbols.length !== 9
+          || result.symbols.some((symbol) => !Number.isInteger(symbol) || symbol < 0 || symbol >= SYMBOLS.length)
+          || !Array.isArray(result.winning_rows)
+          || result.winning_rows.some((row) => !Number.isInteger(row) || row < 0 || row > 2)
+          || !Number.isInteger(result.multiplier)
+          || ![0, ...WIN_MULTIPLIERS].includes(result.multiplier)
+          || !Number.isFinite(result.payout)
+          || !Number.isFinite(result.balance_after_bet)
+          || !Number.isFinite(result.balance)
+        ) {
+          return false;
+        }
+
+        const actualWinningRows = findWinningRows(result.symbols);
+        if (JSON.stringify(actualWinningRows) !== JSON.stringify(result.winning_rows)) return false;
+        if ((actualWinningRows.length === 0) !== (result.multiplier === 0)) return false;
+        return result.payout === stake * result.multiplier
+          && result.balance_after_bet >= 0
+          && result.balance >= 0;
+      }
+
+      function createDemoSpinResult(stake) {
+        const balance = readDemoBalance();
+        const stakeInRubles = stake * rate;
+        if (stakeInRubles > balance * rate) {
+          throw new Error("Недостаточно средств для этой ставки.");
+        }
+
+        const symbols = Array.from({ length: 9 }, () => Math.floor(Math.random() * SYMBOLS.length));
+        const winningRows = findWinningRows(symbols);
+        const multiplier = winningRows.length === 0 ? 0 : WIN_MULTIPLIERS[winningRows.length - 1];
+        const payoutInRubles = stakeInRubles * multiplier;
+        const payout = Math.round((payoutInRubles / rate) * 100) / 100;
+        const balanceAfterBet = Math.round((balance - stake) * 100) / 100;
+        const updatedBalance = Math.round((balanceAfterBet + payout) * 100) / 100;
+        localStorage.setItem("demoBalance", String(updatedBalance));
+
+        return {
+          ok: true,
+          symbols,
+          winning_rows: winningRows,
+          multiplier,
+          payout,
+          balance_after_bet: balanceAfterBet,
+          balance: updatedBalance
+        };
+      }
+
+      function animateSpin(result, stake) {
+        slotCells.forEach((cell) => {
+          cell.classList.remove("is-winning");
+          cell.classList.add("is-spinning");
+        });
+        slotStatus.textContent = "Барабаны вращаются…";
+        spinInterval = window.setInterval(() => {
+          slotCells.forEach((cell) => {
+            const symbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+            const image = cell.querySelector("img");
+            image.src = symbol;
+            image.alt = `Символ ${SYMBOLS.indexOf(symbol) + 1}`;
+          });
+        }, 85);
+
+        spinTimeout = window.setTimeout(() => {
+          window.clearInterval(spinInterval);
+          spinInterval = 0;
+          slotCells.forEach((cell, index) => {
+            cell.classList.remove("is-spinning", "is-winning");
+            const image = cell.querySelector("img");
+            image.src = SYMBOLS[result.symbols[index]];
+            image.alt = `Символ ${result.symbols[index] + 1}`;
+          });
+          result.winning_rows.forEach((row) => {
+            for (let column = 0; column < 3; column += 1) {
+              slotCells[row * 3 + column].classList.add("is-winning");
+            }
+          });
+          spinTimeout = 0;
+          spinPending = false;
+          spinButton.disabled = false;
+          setBalance(result.balance);
+
+          if (result.multiplier > 0) {
+            slotStatus.textContent = `Совпадение! Выигрыш x${result.multiplier}`;
+            showPopup(
+              `🎉 NIKITA ВЫИГРАЛ ${formatRubles(result.payout)} ${displayCurrencySymbol()}!`,
+              `Совпадение в ${result.winning_rows.length === 1 ? "одном ряду" : `${result.winning_rows.length} рядах`}. Множитель x${result.multiplier}.`,
+              "🎉",
+              true
+            );
+          } else {
+            slotStatus.textContent = `Нет совпадений. Ставка ${formatRubles(stake)} ${displayCurrencySymbol()} списана.`;
+          }
+        }, 1800);
+      }
+
+      async function spin() {
+        if (spinButton.disabled || spinPending) return;
+        const stake = readStakeValue();
+        if (stake === null || stake < MIN_STAKE || stake > MAX_STAKE) {
+          slotStatus.textContent = `Введите ставку от ${formatRubles(MIN_STAKE)} до ${formatRubles(MAX_STAKE)} ${displayCurrencySymbol()}.`;
+          betAmount.focus();
+          return;
+        }
+
+        const authData = window.Telegram?.WebApp?.initData;
+        if (!isDemo && !authData) {
+          showPopup("Вход через Telegram", "Откройте игру через Telegram, чтобы сделать ставку.", "⚠️");
+          return;
+        }
+
+        spinPending = true;
+        spinButton.disabled = true;
+        slotStatus.textContent = "Проверяем ставку…";
+        try {
+          let result;
+          if (isDemo) {
+            result = createDemoSpinResult(stake);
+          } else {
+            const response = await fetch(`${API_BASE_URL}/api/anton-slots`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ _auth: authData, amount: stake })
+            });
+            const responseText = await response.text();
+            try {
+              result = JSON.parse(responseText);
+            } catch {
+              throw new Error(`Сервер вернул некорректный ответ (HTTP ${response.status}).`);
+            }
+
+            if (result?.ok === false) {
+              await loadBalance();
+              if (result.error === "Мало денег" || result.error === "Недостаточно средств") {
+                showPopup("Недостаточно средств", "Недостаточно средств на балансе!", "⚠️");
+                slotStatus.textContent = "Недостаточно средств на балансе.";
+              } else {
+                showPopup("Ставка не принята", result.error || "Не удалось выполнить ставку.", "⚠️");
+                slotStatus.textContent = "Ставка не принята.";
+              }
+              return;
+            }
+            if (!response.ok || !isValidSpinResult(result, stake)) {
+              throw new Error(result?.error || `Сервер отклонил ставку (HTTP ${response.status}).`);
+            }
+          }
+
+          setBalance(result.balance_after_bet, false);
+          spinPending = false;
+          animateSpin(result, stake);
+        } catch (error) {
+          console.error("Не удалось выполнить вращение NIKITA SLOTS.", error);
+          if (!isDemo) await loadBalance();
+          showPopup("Ошибка игры", error.message || "Не удалось связаться с сервером.", "⚠️");
+          slotStatus.textContent = "Не удалось выполнить ставку.";
+        } finally {
+          if (spinPending) {
+            spinPending = false;
+            spinButton.disabled = false;
+          }
+        }
+      }
+
+      spinButton.addEventListener("click", spin);
+      popupForm.addEventListener("submit", submitPopup);
+      popupBackdrop.addEventListener("click", (event) => {
+        if (event.target === popupBackdrop) closePopup();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !popupBackdrop.hidden) closePopup();
+        if (event.key === "Escape" && currentView === "slots" && popupBackdrop.hidden) showMenu();
+      });
+
+      window.addEventListener("beforeunload", () => {
+        window.clearTimeout(spinTimeout);
+        window.clearInterval(spinInterval);
+      }, { once: true });
+
+      showSlots();
+      loadBalance();
+    })();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

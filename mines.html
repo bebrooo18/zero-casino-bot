@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <title>MINES — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --panel: #151519;
+      --panel-raised: #1c1c22;
+      --line: #29292f;
+      --text: #f5f4f6;
+      --muted: #898991;
+      --red: #f32d42;
+      --red-bright: #ff4355;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --page-width: 760px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(106, 15, 29, 0.16), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, var(--page-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(88px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 8;
+      top: 0;
+      display: grid;
+      min-height: 62px;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .back-button,
+    .icon-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #303036;
+      border-radius: 12px;
+      background: #19191e;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-button {
+      justify-self: start;
+      gap: 6px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .balance {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid #303036;
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      color: #ffd26e;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .icon-button {
+      width: 38px;
+      justify-self: end;
+      color: #c9c7ce;
+      font-size: 18px;
+    }
+
+    .game-title {
+      margin: 0 2px 15px;
+      font-size: clamp(20px, 5vw, 25px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .game-title span {
+      color: var(--red-bright);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      display: flex;
+      min-height: 61px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border: 1px solid #29292f;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #19191e, #121216);
+    }
+
+    .stat-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 11px;
+      background: #242329;
+      font-size: 19px;
+    }
+
+    .stat-info {
+      min-width: 0;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      display: block;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .mine-picker {
+      position: relative;
+      display: flex;
+      min-height: 61px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid #29292f;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #19191e, #121216);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mine-picker:hover,
+    .mine-picker[aria-expanded="true"] {
+      border-color: rgba(255, 83, 100, 0.55);
+    }
+
+    .mine-picker .stat-info {
+      flex: 1;
+    }
+
+    .picker-caret {
+      color: #88868e;
+      font-size: 12px;
+    }
+
+    .mine-dialog {
+      width: min(360px, 100%);
+      padding: 23px 20px 20px;
+      border: 1px solid #493036;
+      border-radius: 22px;
+      background: linear-gradient(150deg, #21191c, #141418 70%);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .mine-dialog h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .mine-dialog p {
+      margin: 0 0 17px;
+      color: #aaa8b0;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .mine-menu {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mine-option {
+      min-height: 39px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: #242329;
+      color: #dedce2;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mine-option[aria-pressed="true"] {
+      border-color: rgba(255, 67, 85, 0.62);
+      background: rgba(243, 45, 66, 0.18);
+      color: #ff6675;
+    }
+
+    .board-wrap {
+      padding: clamp(10px, 3vw, 16px);
+      border: 1px solid #24242a;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(103, 20, 33, 0.13), transparent 65%),
+        linear-gradient(145deg, #141418, #101014);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(6px, 2vw, 10px);
+      width: 100%;
+    }
+
+    .tile {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      border: 1px solid #34343b;
+      border-radius: clamp(9px, 2.7vw, 14px);
+      background: linear-gradient(145deg, #1f1f23, #151519);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 4px 8px rgba(0, 0, 0, 0.22);
+      color: #fff;
+      font-size: clamp(19px, 6vw, 27px);
+      cursor: default;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+    }
+
+    .tile:disabled {
+      opacity: 1;
+    }
+
+    .board.is-active .tile:not(:disabled) {
+      cursor: pointer;
+    }
+
+    .board.is-active .tile:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: #ff3c4f;
+      background: linear-gradient(145deg, #292126, #191519);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.38), 0 0 11px rgba(255, 60, 79, 0.24);
+    }
+
+    .tile.is-safe {
+      border-color: rgba(255, 91, 73, 0.82);
+      background: linear-gradient(145deg, #ff6548, #b97820 58%, #6d3518);
+      box-shadow: inset 0 2px 7px rgba(83, 25, 10, 0.36), 0 0 15px rgba(255, 167, 57, 0.24);
+      color: #fff4c2;
+      cursor: default;
+      animation: scaleUp 300ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    }
+
+    .tile.is-mine {
+      border-color: #ff3c4f;
+      background: #08080a;
+      box-shadow: inset 0 0 12px rgba(255, 60, 79, 0.12), 0 0 16px rgba(255, 60, 79, 0.3);
+      animation: shake 360ms ease-in-out;
+    }
+
+    @keyframes scaleUp {
+      from {
+        transform: scale(0.72);
+        filter: brightness(0.75);
+      }
+      to {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+
+    .multiplier-section {
+      margin-top: 15px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 2px 9px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .multiplier-hint {
+      color: #77767e;
+      font-size: 10px;
+    }
+
+    .multipliers {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 9px;
+      scrollbar-color: #48454d transparent;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .multiplier {
+      display: grid;
+      min-width: 66px;
+      min-height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0 10px;
+      border: 1px solid #2d2c33;
+      border-radius: 11px;
+      background: #17171c;
+      color: #aaa8b0;
+      font-size: 12px;
+      font-weight: 850;
+      transition: background 130ms ease, border-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+    }
+
+    .multiplier.is-active {
+      border-color: rgba(255, 76, 94, 0.9);
+      background: linear-gradient(145deg, #a7192b, #751321);
+      box-shadow: 0 0 13px rgba(243, 45, 66, 0.24);
+      color: #fff;
+    }
+
+    .bet-panel {
+      margin-top: 8px;
+      padding: 14px;
+      border: 1px solid #29282f;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #19191e, #131317);
+    }
+
+    .bet-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      color: #b7b5bd;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .demo-badge {
+      color: #77767e;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .bet-controls {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      gap: 8px;
+    }
+
+    .bet-adjust,
+    .bet-amount {
+      min-height: 45px;
+      border: 1px solid #333239;
+      border-radius: 12px;
+      background: #202026;
+      color: #fff;
+    }
+
+    .bet-adjust {
+      font-size: 23px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bet-amount {
+      display: block;
+      width: 100%;
+      padding: 0 8px;
+      appearance: textfield;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .bet-amount::-webkit-inner-spin-button,
+    .bet-amount::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    .bet-button {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 10px;
+      border: 1px solid rgba(255, 112, 124, 0.5);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      box-shadow: 0 5px 17px rgba(243, 45, 66, 0.2);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 120ms ease, transform 120ms ease;
+    }
+
+    .bet-button:hover {
+      filter: brightness(1.08);
+    }
+
+    .bet-button:active {
+      transform: scale(0.99);
+    }
+
+    .bet-history {
+      margin-top: 16px;
+    }
+
+    .bet-history h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .history-list {
+      display: flex;
+      height: 100px;
+      flex-direction: column;
+      gap: 7px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 9px;
+      border: 1px solid #2d2c33;
+      border-radius: 12px;
+      background: #111115;
+      list-style: none;
+      scrollbar-color: #48454d transparent;
+      scrollbar-width: thin;
+    }
+
+    .history-item {
+      flex: 0 0 auto;
+      color: #ff6575;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .history-item.is-win {
+      color: #77e09d;
+    }
+
+    .status-line {
+      min-height: 17px;
+      margin: 9px 2px 0;
+      color: #77767e;
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(100%, var(--page-width));
+      margin: 0 auto;
+      padding: 7px 5px calc(7px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
+      background: rgba(15, 15, 19, 0.96);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 0;
+      min-height: 49px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 10px;
+      color: #85848c;
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-item[aria-current="page"] {
+      color: var(--red-bright);
+      text-shadow: 0 0 10px rgba(243, 45, 66, 0.45);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 4, 7, 0.78);
+      backdrop-filter: blur(7px);
+    }
+
+    .dialog-backdrop[hidden] {
+      display: none;
+    }
+
+    .result-dialog {
+      width: min(360px, 100%);
+      padding: 26px 22px 21px;
+      border: 1px solid rgba(255, 67, 85, 0.8);
+      border-radius: 22px;
+      background: linear-gradient(150deg, #26191d, #141418 70%);
+      box-shadow: 0 0 18px rgba(243, 45, 66, 0.3), 0 24px 80px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: dialog-in 170ms ease-out;
+    }
+
+    @keyframes dialog-in {
+      from { transform: translateY(8px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .result-icon {
+      display: grid;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 13px;
+      place-items: center;
+      border: 1px solid rgba(255, 81, 99, 0.32);
+      border-radius: 18px;
+      background: rgba(243, 45, 66, 0.14);
+      font-size: 28px;
+    }
+
+    .result-dialog h2 {
+      margin: 0 0 7px;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .result-dialog p {
+      margin: 0;
+      color: #aaa8b0;
+      font-size: 13px;
+    }
+
+    .result-amount {
+      display: block;
+      margin-top: 8px;
+      color: #77e09d;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .result-amount[hidden] {
+      display: none;
+    }
+
+    .result-close {
+      width: 100%;
+      min-height: 45px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 112, 124, 0.48);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      color: #fff;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .safe-star {
+      display: inline-block;
+      animation: safe-star-reveal 260ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+    }
+
+    @keyframes safe-star-reveal {
+      from { transform: scale(0); filter: drop-shadow(0 0 0 rgba(255, 221, 130, 0)); }
+      to { transform: scale(1); filter: drop-shadow(0 0 8px rgba(255, 221, 130, 0.8)); }
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .topbar {
+        margin-right: -12px;
+        margin-left: -12px;
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .back-button {
+        padding: 0 9px;
+        font-size: 11px;
+      }
+
+      .balance {
+        gap: 5px;
+        padding: 0 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back-button" href="index.html" aria-label="Назад на главную">
+        <span aria-hidden="true">‹</span> Назад
+      </a>
+      <div class="balance" id="balanceDisplay" aria-label="Баланс загружается" aria-live="polite">
+        <span class="balance-coin" aria-hidden="true">₽</span>
+        <span id="balanceValue">—</span>
+      </div>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Настройки">⚙</button>
+    </header>
+
+    <h1 class="game-title"><span>MINES</span></h1>
+
+    <section class="stats" aria-label="Параметры игры">
+      <div class="stat-card">
+        <span class="stat-icon" aria-hidden="true">⭐</span>
+        <span class="stat-info">
+          <span class="stat-label">Уровень</span>
+          <strong class="stat-value">22</strong>
+        </span>
+      </div>
+      <div class="mine-control">
+        <button class="mine-picker" id="minePicker" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="stat-icon" aria-hidden="true">💣</span>
+          <span class="stat-info">
+            <span class="stat-label">Количество мин</span>
+            <strong class="stat-value"><span id="mineCount">3</span></strong>
+          </span>
+          <span class="picker-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="board-wrap" aria-label="Игровое поле">
+      <div class="board" id="board" role="group" aria-label="Поле 5 на 5"></div>
+    </section>
+
+    <section class="multiplier-section" aria-labelledby="multipliersTitle">
+      <div class="section-heading">
+        <h2 id="multipliersTitle">Множители</h2>
+        <span class="multiplier-hint">Листайте →</span>
+      </div>
+      <div class="multipliers" id="multipliers" aria-live="polite" aria-label="Множители текущего режима"></div>
+    </section>
+
+    <section class="bet-panel" aria-label="Ставка">
+      <div class="bet-heading">
+        <span>Ставка</span>
+        <span class="demo-badge">Демо-режим</span>
+      </div>
+      <div class="bet-controls">
+        <button class="bet-adjust" id="decreaseBet" type="button" aria-label="Уменьшить ставку">−</button>
+        <input class="bet-amount" id="betAmount" type="number" min="10" max="10000" step="1" inputmode="numeric" value="25" aria-label="Сумма ставки в рублях">
+        <button class="bet-adjust" id="increaseBet" type="button" aria-label="Увеличить ставку">+</button>
+      </div>
+      <button class="bet-button" id="betButton" type="button">Сделать ставку</button>
+      <p class="status-line" id="statusLine" aria-live="polite">Выберите мину и сделайте ставку, чтобы начать</p>
+      <section class="bet-history" aria-labelledby="historyTitle">
+        <h2 id="historyTitle">История ставок</h2>
+        <ul class="history-list" id="historyList" aria-live="polite"></ul>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <a class="nav-item" href="index.html" data-nav="casino">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-6h6v6"/></svg>
+      <span>Казино</span>
+    </a>
+    <a class="nav-item" href="bonus.html" data-nav="bonus">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V6z"/></svg>
+      <span>Бонусы</span>
+    </a>
+    <a class="nav-item" href="deposit.html" data-nav="deposit">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h14A2.5 2.5 0 0 1 20.5 9v9A2.5 2.5 0 0 1 18 20.5H5A2.5 2.5 0 0 1 2.5 18V6a2.5 2.5 0 0 1 2.5-2.5h12"/><path d="M16 12h4.5v4H16a2 2 0 0 1 0-4z"/></svg>
+      <span>Пополнить</span>
+    </a>
+    <a class="nav-item" href="index.html#winners" data-nav="invite">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5 2.1 0 3.7.6 4.8 1.8M16 8h6m-3-3 3 3-3 3"/></svg>
+      <span>Пригласить</span>
+    </a>
+    <a class="nav-item" href="profile.html" data-nav="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+  <script>
+    const bottomNavItems = document.querySelectorAll(".bottom-nav .nav-item");
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    const currentTab = {
+      "index.html": "casino",
+      "mines.html": "casino",
+      "bonus.html": "bonus",
+      "deposit.html": "deposit"
+    }[currentPage] || "casino";
+
+    function setActiveNavItem(activeItem) {
+      bottomNavItems.forEach((item) => {
+        if (item === activeItem) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+    }
+
+    setActiveNavItem(document.querySelector(`.bottom-nav [data-nav="${currentTab}"]`));
+    bottomNavItems.forEach((item) => {
+      item.addEventListener("click", () => setActiveNavItem(item));
+    });
+  </script>
+
+  <div class="dialog-backdrop" id="mineBackdrop" hidden>
+    <section class="mine-dialog" role="dialog" aria-modal="true" aria-labelledby="mineDialogTitle">
+      <h2 id="mineDialogTitle">Количество мин</h2>
+      <p>Выберите количество мин на поле</p>
+      <div class="mine-menu" id="mineMenu" role="group" aria-label="Выбрать количество мин">
+        <button class="mine-option" type="button" data-mines="2" aria-pressed="false">2</button>
+        <button class="mine-option" type="button" data-mines="3" aria-pressed="true">3</button>
+        <button class="mine-option" type="button" data-mines="5" aria-pressed="false">5</button>
+        <button class="mine-option" type="button" data-mines="7" aria-pressed="false">7</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="dialog-backdrop" id="resultBackdrop" hidden>
+    <section class="result-dialog" role="alertdialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultMessage">
+      <div class="result-icon" id="resultIcon" aria-hidden="true">💥</div>
+      <h2 id="resultTitle">💥 ВЗРЫВ!</h2>
+      <p id="resultMessage">Вы попали на мину.</p>
+      <strong class="result-amount" id="resultAmount" hidden></strong>
+      <button class="result-close" id="resultAction" type="button">Попробовать снова</button>
+    </section>
+  </div>
+
+  <script>
+    const DEMO_MODE = localStorage.getItem("isDemo") === "true";
+    const currency = localStorage.getItem("currentCurrency") || "RUB";
+    const rate = Number(localStorage.getItem("currentRate")) || 1;
+    const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
+    const mines2 = ["x1.03", "x1.12", "x1.23", "x1.35", "x1.50", "x1.66", "x1.86", "x2.09", "x2.37", "x2.71", "x3.13", "x3.65", "x4.31", "x5.18", "x6.33", "x7.91", "x10.17", "x13.57", "x19.00", "x28.50", "x47.50", "x95.00", "x285.00"];
+    const mines3 = ["x1.07", "x1.23", "x1.41", "x1.64", "x1.91", "x2.25", "x2.67", "x3.21", "x3.90", "x4.80", "x6.00", "x7.63", "x9.93", "x13.24", "x18.20", "x26.01", "x39.01", "x62.42", "x109.25", "x218.50", "x546.25", "x2185.00"];
+    const mines5 = ["x1.18", "x1.50", "x1.91", "x2.48", "x3.25", "x4.34", "x5.89", "x8.15", "x11.55", "x16.80", "x25.21", "x39.21", "x63.72", "x109.25", "x200.29", "x400.58", "x901.31", "x2403.50", "x8412.25", "x50473.50"];
+    const mines7 = ["x1.31", "x1.86", "x2.67", "x3.92", "x5.89", "x9.06", "x14.34", "x23.48", "x39.91", "x70.96", "x133.06", "x266.12", "x576.59", "x1383.83", "x3805.54", "x12685.13", "x57083.12", "x456665.00"];
+
+    const multipliersByMines = { 2: mines2, 3: mines3, 5: mines5, 7: mines7 };
+    const board = document.getElementById("board");
+    const multipliers = document.getElementById("multipliers");
+    const minePicker = document.getElementById("minePicker");
+    const mineMenu = document.getElementById("mineMenu");
+    const mineBackdrop = document.getElementById("mineBackdrop");
+    const mineCountLabel = document.getElementById("mineCount");
+    const betButton = document.getElementById("betButton");
+    const betAmount = document.getElementById("betAmount");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const balanceValue = document.getElementById("balanceValue");
+    const statusLine = document.getElementById("statusLine");
+    const historyList = document.getElementById("historyList");
+    const resultBackdrop = document.getElementById("resultBackdrop");
+    const resultIcon = document.getElementById("resultIcon");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultMessage = document.getElementById("resultMessage");
+    const resultAmount = document.getElementById("resultAmount");
+    const resultAction = document.getElementById("resultAction");
+    const boomAudio = new Audio("boom_mines.mp3");
+
+    const HISTORY_STORAGE_KEY = "zeroCasinoMinesBetHistory";
+    const MAX_HISTORY_ITEMS = 100;
+    const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+
+    let selectedMineCount = 3;
+    let gameActive = false;
+    let isProcessing = false;
+    let gameCells = [];
+    let safePicks = 0;
+    let roundStake = 0;
+    let cashoutAmount = 0;
+    let popupAction = null;
+    let previousPopupFocus = null;
+    let previousMinePickerFocus = null;
+    let betHistory = loadBetHistory();
+
+    function displayCurrencySymbol() {
+      return DEMO_MODE ? currencySymbol : "₽";
+    }
+
+    function displayCurrencyName() {
+      if (!DEMO_MODE || currency === "RUB") return "рублях";
+      return currency === "USD" ? "долларах" : "евро";
+    }
+
+    function toRubles(amount) {
+      return amount * (DEMO_MODE ? rate : 1);
+    }
+
+    function fromRubles(amount) {
+      return amount / (DEMO_MODE ? rate : 1);
+    }
+
+    function readDemoBalance() {
+      const savedBalance = localStorage.getItem("demoBalance");
+      if (savedBalance === null) {
+        localStorage.setItem("demoBalance", "10000");
+        return 10000;
+      }
+      const balance = Number(savedBalance);
+      if (!Number.isFinite(balance) || balance < 0) {
+        throw new TypeError("В localStorage сохранён некорректный демо-баланс.");
+      }
+      return balance;
+    }
+
+    function loadBetHistory() {
+      let savedHistory;
+      try {
+        savedHistory = localStorage.getItem(HISTORY_STORAGE_KEY);
+      } catch (error) {
+        console.error("Не удалось прочитать историю ставок из localStorage.", error);
+        return [];
+      }
+
+      if (!savedHistory) return [];
+
+      try {
+        const parsedHistory = JSON.parse(savedHistory);
+        if (!Array.isArray(parsedHistory)) {
+          throw new TypeError("История ставок должна быть массивом.");
+        }
+
+        return parsedHistory
+          .filter((entry) =>
+            entry &&
+            typeof entry.time === "string" &&
+            Number.isFinite(entry.stake) &&
+            Number.isFinite(entry.multiplier) &&
+            Number.isFinite(entry.result) &&
+            (entry.outcome === "win" || entry.outcome === "loss")
+          )
+          .slice(0, MAX_HISTORY_ITEMS);
+      } catch (error) {
+        console.error("Не удалось разобрать историю ставок из localStorage.", error);
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      historyList.replaceChildren();
+      betHistory.forEach((entry) => {
+        const item = document.createElement("li");
+        item.className = `history-item${entry.outcome === "win" ? " is-win" : ""}`;
+        const resultPrefix = entry.result > 0 ? "+" : "";
+        item.textContent =
+          `[${entry.time}] Ставка: ${formatRubles(entry.stake)} ${displayCurrencySymbol()} | ` +
+          `Множитель: x${entry.multiplier.toFixed(2)} | ` +
+          `Результат: ${resultPrefix}${formatRubles(entry.result)} ${displayCurrencySymbol()}`;
+        historyList.append(item);
+      });
+    }
+
+    function formatRubles(amount) {
+      return Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+    }
+
+    function updateBalance(balance) {
+      if (!Number.isFinite(balance) || balance < 0) {
+        throw new TypeError("Сервер вернул некорректный баланс.");
+      }
+      balanceValue.textContent = formatRubles(balance);
+      balanceDisplay.querySelector(".balance-coin").textContent = displayCurrencySymbol();
+      balanceDisplay.setAttribute("aria-label", `Баланс: ${formatRubles(balance)} ${displayCurrencySymbol()}`);
+    }
+
+    function getAuthData() {
+      const authData = window.Telegram?.WebApp?.initData;
+      if (!authData) {
+        throw new Error("Откройте игру через Telegram, чтобы войти в аккаунт.");
+      }
+      return authData;
+    }
+
+    async function fetchWithRetry(...args) {
+      try {
+        return await fetch(...args);
+      } catch (error) {
+        if (error.message !== "Failed to fetch") {
+          throw error;
+        }
+
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        return fetch(...args);
+      }
+    }
+
+    async function requestApi(endpoint, payload) {
+      const response = await fetchWithRetry(`${API_BASE_URL}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Сервер вернул некорректный ответ.");
+      }
+
+      if (!response.ok || !result || result.ok !== true) {
+        throw new Error(result?.error || "Не удалось выполнить запрос.");
+      }
+      return result;
+    }
+
+    async function loadBalance() {
+      if (DEMO_MODE) {
+        updateBalance(readDemoBalance());
+        return;
+      }
+
+      try {
+        const result = await requestApi("/api/user", { _auth: getAuthData() });
+        updateBalance(result.balance);
+      } catch (error) {
+        balanceValue.textContent = "—";
+        balanceDisplay.setAttribute("aria-label", "Не удалось загрузить баланс");
+        statusLine.textContent = error.message || "Не удалось загрузить баланс";
+        showResultPopup({
+          icon: "⚠️",
+          title: "Ошибка подключения",
+          message: error.message || "Не удалось загрузить баланс.",
+          buttonText: "Понятно",
+          onClose: () => {}
+        });
+      }
+    }
+
+    function saveBetHistory() {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(betHistory));
+      } catch (error) {
+        console.error("Не удалось сохранить историю ставок в localStorage.", error);
+        statusLine.textContent = "Не удалось сохранить историю ставок";
+      }
+    }
+
+    function addHistoryEntry(outcome, result, multiplier) {
+      betHistory.unshift({
+        time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+        stake: roundStake,
+        multiplier,
+        result,
+        outcome
+      });
+      betHistory = betHistory.slice(0, MAX_HISTORY_ITEMS);
+      renderHistory();
+      saveBetHistory();
+    }
+
+    function renderMultipliers() {
+      multipliers.replaceChildren();
+      multipliersByMines[selectedMineCount].forEach((value, index) => {
+        const chip = document.createElement("span");
+        chip.className = "multiplier";
+        chip.textContent = value;
+        chip.dataset.step = String(index + 1);
+        multipliers.append(chip);
+      });
+    }
+
+    function renderBoard() {
+      board.replaceChildren();
+      for (let index = 0; index < 25; index += 1) {
+        const tile = document.createElement("button");
+        tile.className = "tile";
+        tile.type = "button";
+        tile.dataset.index = String(index);
+        tile.setAttribute("aria-label", `Клетка ${index + 1}`);
+        tile.disabled = !gameActive;
+        tile.addEventListener("click", () => selectTile(index, tile));
+        board.append(tile);
+      }
+      board.classList.toggle("is-active", gameActive);
+    }
+
+    function resetRound() {
+      gameActive = false;
+      gameCells = [];
+      safePicks = 0;
+      roundStake = 0;
+      cashoutAmount = 0;
+      renderBoard();
+      renderMultipliers();
+      betButton.textContent = "Сделать ставку";
+      statusLine.textContent = "Выберите мину и сделайте ставку, чтобы начать";
+    }
+
+    function currentMultiplier() {
+      const activeMultiplier = safePicks > 0
+        ? multipliers.querySelector(`[data-step="${safePicks}"]`)
+        : null;
+      return activeMultiplier ? Number(activeMultiplier.textContent.slice(1)) : 1;
+    }
+
+    function currentPayout() {
+      const payoutInRubles = toRubles(roundStake) * currentMultiplier();
+      return Math.round(fromRubles(payoutInRubles) * 100) / 100;
+    }
+
+    function updateCashoutButton() {
+      cashoutAmount = currentPayout();
+      betButton.textContent = `💰 Забрать ${cashoutAmount.toFixed(2)} ${displayCurrencySymbol()}`;
+    }
+
+    function startRound(stake) {
+      roundStake = stake;
+      gameCells = Array(25).fill("safe");
+      const shuffledIndices = Array.from({ length: 25 }, (_, index) => index);
+      for (let index = shuffledIndices.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffledIndices[index], shuffledIndices[randomIndex]] = [shuffledIndices[randomIndex], shuffledIndices[index]];
+      }
+      for (let index = 0; index < selectedMineCount; index += 1) {
+        gameCells[shuffledIndices[index]] = "mine";
+      }
+      safePicks = 0;
+      gameActive = true;
+      renderBoard();
+      renderMultipliers();
+      board.classList.add("is-active");
+      updateCashoutButton();
+      statusLine.textContent = "Откройте безопасную клетку";
+    }
+
+    function selectTile(index, tile) {
+      if (!gameActive || isProcessing || tile.disabled) return;
+
+      tile.disabled = true;
+      if (gameCells[index] === "mine") {
+        boomAudio.currentTime = 0;
+        const playback = boomAudio.play();
+        if (playback) {
+          playback.catch((error) => console.error("Не удалось воспроизвести звук взрыва.", error));
+        }
+        tile.classList.add("is-mine");
+        tile.textContent = "💣";
+        tile.setAttribute("aria-label", `Клетка ${index + 1}: мина`);
+        gameActive = false;
+        board.classList.remove("is-active");
+        board.querySelectorAll(".tile").forEach((cell) => {
+          cell.disabled = true;
+          const cellIndex = Number(cell.dataset.index);
+          if (gameCells[cellIndex] === "mine" && cell !== tile) {
+            cell.textContent = "💣";
+            cell.classList.add("is-mine");
+            cell.setAttribute("aria-label", `Клетка ${cellIndex + 1}: мина`);
+          }
+        });
+        betButton.textContent = "Сделать ставку";
+        statusLine.textContent = "Раунд завершён";
+        addHistoryEntry("loss", -roundStake, currentMultiplier());
+        showResultPopup({
+          icon: "💥",
+          title: "Взрыв",
+          message: "Вы попали на мину.",
+          buttonText: "Попробовать снова",
+          onClose: resetRound
+        });
+        return;
+      }
+
+      safePicks += 1;
+      tile.classList.add("is-safe");
+      const star = document.createElement("span");
+      star.className = "safe-star";
+      star.textContent = "★";
+      tile.replaceChildren(star);
+      tile.setAttribute("aria-label", `Клетка ${index + 1}: безопасно`);
+      const activeMultiplier = multipliers.querySelector(`[data-step="${safePicks}"]`);
+      if (activeMultiplier) {
+        activeMultiplier.classList.add("is-active");
+        activeMultiplier.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        statusLine.textContent = `Безопасно! Текущий множитель ${activeMultiplier.textContent}`;
+      } else {
+        statusLine.textContent = "Безопасно!";
+      }
+      updateCashoutButton();
+
+      if (safePicks === 25 - selectedMineCount) {
+        board.classList.remove("is-active");
+        board.querySelectorAll(".tile").forEach((cell) => { cell.disabled = true; });
+        statusLine.textContent = "Все безопасные клетки открыты! Заберите выигрыш.";
+      }
+    }
+
+    function showResultPopup({ icon, title, message, amount = null, buttonText, onClose }) {
+      previousPopupFocus = document.activeElement;
+      popupAction = onClose;
+      resultIcon.textContent = icon;
+      resultTitle.textContent = title;
+      resultMessage.textContent = message;
+      resultAmount.hidden = amount === null;
+      resultAmount.textContent = amount === null ? "" : `${formatRubles(amount)} ${displayCurrencySymbol()}`;
+      resultAction.textContent = buttonText;
+      resultBackdrop.hidden = false;
+      resultAction.focus();
+    }
+
+    function closeResultPopup() {
+      resultBackdrop.hidden = true;
+      const action = popupAction;
+      popupAction = null;
+      if (action) action();
+      if (previousPopupFocus instanceof HTMLElement && previousPopupFocus.isConnected) {
+        previousPopupFocus.focus();
+      } else {
+        betButton.focus();
+      }
+    }
+
+    function setMineCount(count) {
+      selectedMineCount = count;
+      mineCountLabel.textContent = String(count);
+      mineMenu.querySelectorAll(".mine-option").forEach((option) => {
+        option.setAttribute("aria-pressed", String(Number(option.dataset.mines) === count));
+      });
+      closeMineDialog();
+      resetRound();
+      statusLine.textContent = "Количество мин изменено";
+    }
+
+    function openMineDialog() {
+      previousMinePickerFocus = document.activeElement;
+      mineBackdrop.hidden = false;
+      minePicker.setAttribute("aria-expanded", "true");
+      mineMenu.querySelector(`[data-mines="${selectedMineCount}"]`).focus();
+    }
+
+    function closeMineDialog() {
+      mineBackdrop.hidden = true;
+      minePicker.setAttribute("aria-expanded", "false");
+      if (previousMinePickerFocus instanceof HTMLElement) previousMinePickerFocus.focus();
+    }
+
+    minePicker.addEventListener("click", () => {
+      if (isProcessing) return;
+      if (mineBackdrop.hidden) openMineDialog();
+      else closeMineDialog();
+    });
+
+    mineMenu.addEventListener("click", (event) => {
+      if (isProcessing) return;
+      const option = event.target.closest("[data-mines]");
+      if (option) setMineCount(Number(option.dataset.mines));
+    });
+
+    mineBackdrop.addEventListener("click", (event) => {
+      if (event.target === mineBackdrop) closeMineDialog();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        if (!mineBackdrop.hidden) closeMineDialog();
+        if (!resultBackdrop.hidden) closeResultPopup();
+      }
+    });
+
+    async function handleBetClick() {
+      if (isProcessing) return;
+
+      if (gameActive) {
+        const payout = cashoutAmount;
+        const multiplier = currentMultiplier();
+        isProcessing = true;
+        betButton.disabled = true;
+        statusLine.textContent = "Зачисляем выигрыш…";
+        try {
+          if (DEMO_MODE) {
+            const balance = readDemoBalance() + payout;
+            localStorage.setItem("demoBalance", String(balance));
+            updateBalance(balance);
+          } else {
+            const result = await requestApi("/api/win", {
+              _auth: getAuthData(),
+              amount: payout
+            });
+            updateBalance(result.balance);
+          }
+          gameActive = false;
+          board.classList.remove("is-active");
+          board.querySelectorAll(".tile").forEach((cell) => { cell.disabled = true; });
+          statusLine.textContent = "Раунд завершён";
+          addHistoryEntry("win", payout, multiplier);
+          showResultPopup({
+            icon: "🏆",
+            title: "Вы выиграли!",
+            message: `Вы выиграли ${formatRubles(payout)} ${displayCurrencySymbol()}!`,
+            buttonText: "Продолжить",
+            onClose: resetRound
+          });
+        } catch (error) {
+          statusLine.textContent = error.message || "Не удалось получить выигрыш";
+          showResultPopup({
+            icon: "⚠️",
+            title: "Ошибка выплаты",
+            message: error.message || "Не удалось получить выигрыш.",
+            buttonText: "Понятно",
+            onClose: () => {}
+          });
+        } finally {
+          isProcessing = false;
+          betButton.disabled = false;
+        }
+        return;
+      }
+
+      const stake = Number(betAmount.value);
+      if (betAmount.value === "" || !Number.isFinite(stake) || stake < 10 || stake > 10000) {
+        showResultPopup({
+          icon: "⚠️",
+          title: "Некорректная ставка",
+          message: `Введите сумму от 10 до 10 000 ${displayCurrencySymbol()}.`,
+          buttonText: "Понятно",
+          onClose: () => {}
+        });
+        return;
+      }
+
+      isProcessing = true;
+      betButton.disabled = true;
+      statusLine.textContent = "Списываем ставку…";
+      try {
+        if (DEMO_MODE) {
+          const balance = readDemoBalance();
+          if (toRubles(stake) > toRubles(balance)) {
+            throw new Error("Недостаточно средств для этой ставки.");
+          }
+          const balanceAfterBet = balance - stake;
+          localStorage.setItem("demoBalance", String(balanceAfterBet));
+          updateBalance(balanceAfterBet);
+        } else {
+          const result = await requestApi("/api/bet", {
+            _auth: getAuthData(),
+            amount: stake
+          });
+          updateBalance(result.balance);
+        }
+        startRound(stake);
+      } catch (error) {
+        statusLine.textContent = error.message || "Не удалось сделать ставку";
+        showResultPopup({
+          icon: "⚠️",
+          title: "Не удалось сделать ставку",
+          message: error.message || "Недостаточно средств.",
+          buttonText: "Понятно",
+          onClose: () => {}
+        });
+      } finally {
+        isProcessing = false;
+        betButton.disabled = false;
+      }
+    }
+
+    betButton.addEventListener("click", handleBetClick);
+
+    betAmount.addEventListener("keydown", (event) => {
+      if (event.key.length === 1 && !/[0-9]/.test(event.key)) {
+        event.preventDefault();
+      }
+    });
+
+    betAmount.addEventListener("input", () => {
+      betAmount.value = betAmount.value.replace(/[^0-9]/g, "");
+    });
+
+    document.getElementById("decreaseBet").addEventListener("click", () => {
+      const stake = Number.parseInt(betAmount.value, 10);
+      betAmount.value = String(Math.max(10, (Number.isNaN(stake) ? 25 : stake) - 5));
+    });
+
+    document.getElementById("increaseBet").addEventListener("click", () => {
+      const stake = Number.parseInt(betAmount.value, 10);
+      betAmount.value = String(Math.min(10000, (Number.isNaN(stake) ? 25 : stake) + 5));
+    });
+
+    resultAction.addEventListener("click", closeResultPopup);
+    resultBackdrop.addEventListener("click", (event) => {
+      if (event.target === resultBackdrop) closeResultPopup();
+    });
+
+    document.getElementById("settingsButton").addEventListener("click", () => {
+      statusLine.textContent = "Настройки появятся позже";
+    });
+
+    renderBoard();
+    renderMultipliers();
+    renderHistory();
+    betAmount.setAttribute(
+      "aria-label",
+      `Сумма ставки в ${displayCurrencyName()}`
+    );
+    loadBalance();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>

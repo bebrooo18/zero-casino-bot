@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081219">
+  <title>Пригласить друзей — ZERO CASINO</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090b;
+      --text: #f5f4f6;
+      --muted: #898991;
+      --red: #f32d42;
+      --red-bright: #ff4355;
+      --gold: #ffd26e;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --page-width: 760px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(106, 15, 29, 0.18), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    a {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid #ff7b88;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, var(--page-width));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 16px calc(88px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 8;
+      top: 0;
+      display: grid;
+      min-height: 62px;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 18px;
+      padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      background: rgba(13, 13, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .back-button {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-self: start;
+      gap: 6px;
+      padding: 0 11px;
+      border: 1px solid #303036;
+      border-radius: 12px;
+      background: #19191e;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .back-arrow {
+      color: var(--red-bright);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .balance {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border: 1px solid #303036;
+      border-radius: 20px;
+      background: #1a1a1f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .balance-coin {
+      color: var(--gold);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .topbar-spacer {
+      width: 38px;
+      justify-self: end;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 15px;
+      padding: 28px 20px 25px;
+      border: 1px solid rgba(255, 83, 100, 0.42);
+      border-radius: 21px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(255, 63, 83, 0.22), transparent 26%),
+        radial-gradient(ellipse at 100% 100%, rgba(118, 14, 30, 0.42), transparent 55%),
+        linear-gradient(135deg, #281116, #151115 62%, #1d1015);
+      box-shadow: inset 0 0 28px rgba(243, 45, 66, 0.055), 0 14px 36px rgba(0, 0, 0, 0.24);
+      isolation: isolate;
+    }
+
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      top: -38px;
+      right: -15px;
+      width: 155px;
+      height: 155px;
+      border: 1px solid rgba(255, 111, 124, 0.14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 18px rgba(255, 83, 100, 0.035), 0 0 0 39px rgba(255, 83, 100, 0.025);
+      content: "";
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 11px;
+      color: #ff929c;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      max-width: 470px;
+      margin: 0;
+      font-size: clamp(25px, 7vw, 37px);
+      font-weight: 950;
+      letter-spacing: -0.055em;
+      line-height: 1.03;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-title span {
+      display: block;
+      margin-top: 9px;
+      color: var(--red-bright);
+      font-size: clamp(16px, 4.7vw, 22px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .hero-gift {
+      position: absolute;
+      right: 20px;
+      bottom: 17px;
+      color: rgba(255, 104, 119, 0.88);
+      font-size: clamp(45px, 14vw, 76px);
+      filter: drop-shadow(0 7px 16px rgba(0, 0, 0, 0.35));
+      transform: rotate(-9deg);
+      user-select: none;
+    }
+
+    .details-card,
+    .invite-card {
+      margin-bottom: 14px;
+      padding: 17px 15px;
+      border: 1px solid #29272d;
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse at 0 0, rgba(243, 45, 66, 0.055), transparent 48%),
+        linear-gradient(145deg, #18171c, #121216);
+      box-shadow: 0 9px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 15px;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+    }
+
+    .section-heading::before {
+      width: 5px;
+      height: 23px;
+      flex: 0 0 5px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #ff5062, #c9152e);
+      box-shadow: 0 0 12px rgba(243, 45, 66, 0.32);
+      content: "";
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      min-height: 105px;
+      padding: 14px 12px;
+      border: 1px solid #30272c;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(34, 28, 33, 0.95), rgba(24, 23, 28, 0.96));
+    }
+
+    .stat-label {
+      display: block;
+      min-height: 34px;
+      color: #aaa7af;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .stat-value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: clamp(22px, 6vw, 28px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .stat-icon {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      flex: 0 0 31px;
+      place-items: center;
+      border: 1px solid rgba(255, 83, 100, 0.32);
+      border-radius: 50%;
+      background: rgba(243, 45, 66, 0.12);
+      color: #ff7785;
+      font-size: 16px;
+    }
+
+    .stat-value.rewards {
+      color: var(--gold);
+    }
+
+    .invite-description {
+      margin: -4px 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .link-row {
+      display: flex;
+      min-width: 0;
+      gap: 8px;
+    }
+
+    .invite-link {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 12px;
+      border: 1px solid #38343c;
+      border-radius: 12px;
+      outline: none;
+      background: #0e0e12;
+      color: #e8e5eb;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .invite-link:focus {
+      border-color: rgba(255, 76, 94, 0.8);
+      box-shadow: 0 0 14px rgba(243, 45, 66, 0.12);
+    }
+
+    .copy-button {
+      display: inline-flex;
+      min-width: 105px;
+      min-height: 48px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #474047;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #282229, #1b191e);
+      color: #f5f4f6;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: border-color 140ms ease, transform 140ms ease;
+    }
+
+    .copy-button:hover {
+      border-color: rgba(255, 83, 100, 0.7);
+    }
+
+    .copy-button:active,
+    .share-button:active {
+      transform: scale(0.99);
+    }
+
+    .copy-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .copy-icon {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .share-button {
+      display: flex;
+      width: 100%;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 116, 128, 0.53);
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff3c4f, #ca142b);
+      box-shadow: 0 7px 20px rgba(243, 45, 66, 0.2);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      text-decoration: none;
+      transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .share-button:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 8px 24px rgba(243, 45, 66, 0.29);
+    }
+
+    .share-button[aria-disabled="true"] {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .share-icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(100%, var(--page-width));
+      margin: 0 auto;
+      padding: 7px 5px calc(7px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.075);
+      background: rgba(15, 15, 19, 0.96);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-item {
+      display: flex;
+      min-width: 0;
+      min-height: 49px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 10px;
+      color: #85848c;
+      font-size: 9px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-item[aria-current="page"] {
+      color: var(--red-bright);
+      text-shadow: 0 0 10px rgba(243, 45, 66, 0.45);
+    }
+
+    .nav-icon {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      right: 16px;
+      bottom: calc(78px + var(--safe-bottom));
+      left: 16px;
+      width: fit-content;
+      max-width: calc(100% - 32px);
+      margin: 0 auto;
+      padding: 12px 16px;
+      transform: translateY(8px);
+      border: 1px solid rgba(255, 83, 100, 0.48);
+      border-radius: 13px;
+      background: #21191c;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      color: #f5f4f6;
+      font-size: 13px;
+      font-weight: 750;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 370px) {
+      .app {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .link-row {
+        flex-direction: column;
+      }
+
+      .copy-button {
+        width: 100%;
+      }
+
+      .hero {
+        padding-right: 15px;
+        padding-left: 15px;
+      }
+
+      .hero-gift {
+        right: 12px;
+        bottom: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="winter.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="back-button" href="index.html" aria-label="Назад на главную">
+        <span class="back-arrow" aria-hidden="true">‹</span> Назад
+      </a>
+      <div class="balance" id="balanceDisplay" aria-label="Баланс: -" aria-live="polite">
+        <span class="balance-coin" aria-hidden="true">₽</span>
+        <span id="balanceValue">-</span>
+      </div>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+    </header>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <span class="hero-kicker"><span aria-hidden="true">✦</span> Бонус за приглашение</span>
+      <h1 class="hero-title" id="heroTitle">
+        ПРИГЛАШАЙ ДРУЗЕЙ
+        <span>ПОЛУЧАЙ 100 ₽ ЗА КАЖДОГО</span>
+      </h1>
+      <span class="hero-gift" aria-hidden="true">🎁</span>
+    </section>
+
+    <section class="details-card" aria-labelledby="detailsTitle">
+      <h2 class="section-heading" id="detailsTitle">Детали</h2>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Количество приглашенных друзей</span>
+          <strong class="stat-value">
+            <span class="stat-icon" aria-hidden="true">♟</span>
+            <span id="friendsCount">0</span>
+          </strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Награды</span>
+          <strong class="stat-value rewards">
+            <span class="stat-icon" aria-hidden="true">₽</span>
+            <span id="rewardsTotal">0 ₽</span>
+          </strong>
+        </article>
+      </div>
+    </section>
+
+    <section class="invite-card" aria-labelledby="inviteTitle">
+      <h2 class="section-heading" id="inviteTitle">Твоя ссылка</h2>
+      <p class="invite-description">Поделись ссылкой с другом — тебе начислят 100 ₽, когда он впервые запустит бота.</p>
+      <div class="link-row">
+        <input
+          class="invite-link"
+          id="inviteLink"
+          type="text"
+          readonly
+          aria-label="Твоя персональная ссылка для приглашения"
+          placeholder="Открой бота в Telegram"
+        >
+        <button class="copy-button" id="copyButton" type="button" disabled>
+          <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+          </svg>
+          Копировать
+        </button>
+      </div>
+      <a class="share-button" id="shareButton" href="#" aria-disabled="true">
+        <span class="share-icon" aria-hidden="true">➤</span>
+        Пригласить друзей
+      </a>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <a class="nav-item" href="index.html" data-nav="casino">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19z"/><path d="M9 20.5v-6h6v6"/></svg>
+      <span>Казино</span>
+    </a>
+    <a class="nav-item" href="bonus.html" data-nav="bonus">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8.5a2.5 2.5 0 1 1 2.5-2.5V6zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V6z"/></svg>
+      <span>Бонусы</span>
+    </a>
+    <a class="nav-item" href="deposit.html" data-nav="deposit">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h14A2.5 2.5 0 0 1 20.5 9v9A2.5 2.5 0 0 1 18 20.5H5A2.5 2.5 0 0 1 2.5 18V6a2.5 2.5 0 0 1 2.5-2.5h12"/><path d="M16 12h4.5v4H16a2 2 0 0 1 0-4z"/></svg>
+      <span>Пополнить</span>
+    </a>
+    <a class="nav-item" href="invite.html" data-nav="invite" aria-current="page">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.5 6.5-5.5 2.1 0 3.7.6 4.8 1.8M16 8h6m-3-3 3 3-3 3"/></svg>
+      <span>Пригласить</span>
+    </a>
+    <a class="nav-item" href="profile.html" data-nav="profile">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5"/></svg>
+      <span>Профиль</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+    const telegram = window.Telegram?.WebApp;
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const balanceValue = document.getElementById("balanceValue");
+    const inviteLinkInput = document.getElementById("inviteLink");
+    const copyButton = document.getElementById("copyButton");
+    const shareButton = document.getElementById("shareButton");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+      }, 2200);
+    }
+
+    function setInviteLink(userId) {
+      const personalLink = `https://t.me/ZeroCasinoX_bot?start=ref_${userId}`;
+      inviteLinkInput.value = personalLink;
+      inviteLinkInput.placeholder = "";
+      copyButton.disabled = false;
+
+      const shareUrl = new URL("https://t.me/share/url");
+      shareUrl.searchParams.set("url", personalLink);
+      shareUrl.searchParams.set("text", "Заходи в ZeroCasino и забирай бонус!");
+      shareButton.href = shareUrl.toString();
+      shareButton.removeAttribute("aria-disabled");
+    }
+
+    async function copyInviteLink() {
+      const value = inviteLinkInput.value;
+      if (!value) {
+        showToast("Ссылка появится после открытия бота в Telegram");
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(value);
+            showToast("Скопировано!");
+            return;
+          } catch (error) {
+            console.warn("Clipboard API недоступен, пробуем резервное копирование.", error);
+          }
+        }
+
+        inviteLinkInput.focus();
+        inviteLinkInput.select();
+        if (!document.execCommand("copy")) {
+          throw new Error("Браузер не смог скопировать ссылку.");
+        }
+        inviteLinkInput.setSelectionRange(0, 0);
+        showToast("Скопировано!");
+      } catch (error) {
+        console.error("Не удалось скопировать реферальную ссылку.", error);
+        showToast("Не удалось скопировать. Выдели ссылку и скопируй вручную.");
+      }
+    }
+
+    async function loadBalance() {
+      const authData = telegram?.initData;
+      if (!authData) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Баланс: -");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/user`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ _auth: authData })
+        });
+        const result = await response.json();
+
+        if (!response.ok || result?.ok !== true ||
+            !Number.isFinite(result.balance) || result.balance < 0) {
+          throw new Error(result?.error || "Не удалось загрузить баланс.");
+        }
+
+        const formattedBalance = Number.isInteger(result.balance)
+          ? String(result.balance)
+          : result.balance.toFixed(2);
+        balanceValue.textContent = formattedBalance;
+        balanceDisplay.setAttribute("aria-label", `Баланс: ${formattedBalance} рублей`);
+      } catch (error) {
+        balanceValue.textContent = "-";
+        balanceDisplay.setAttribute("aria-label", "Не удалось загрузить баланс");
+        console.error("Не удалось загрузить баланс.", error);
+      }
+    }
+
+    copyButton.addEventListener("click", copyInviteLink);
+
+    if (telegram?.initDataUnsafe?.user?.id) {
+      setInviteLink(telegram.initDataUnsafe.user.id);
+    }
+
+    telegram?.ready();
+    telegram?.expand();
+    loadBalance();
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>
