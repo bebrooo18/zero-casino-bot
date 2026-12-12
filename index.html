@@ -584,6 +584,7 @@
       cursor: pointer;
       transform: translateY(-50%);
       filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.45));
+      will-change: transform;
     }
 
     @media (min-width: 761px) {
@@ -2742,6 +2743,9 @@
       const telegram = window.Telegram?.WebApp;
       const authData = telegram?.initData;
       const accountAction = document.getElementById("accountAction");
+      const isTelegramApp = Boolean(telegram);
+
+      accountAction.hidden = isTelegramApp;
 
       if (demoMode) {
         renderBalance();
