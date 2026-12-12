@@ -232,7 +232,7 @@
       const currency = localStorage.getItem("currentCurrency") || "RUB";
       const rate = Number(localStorage.getItem("currentRate")) || 1;
       const currencySymbol = currency === "USD" ? "$" : currency === "EUR" ? "€" : "₽";
-      const API_BASE_URL = "https://zero-casino-bot.onrender.com";
+      const API_BASE_URL = "https://zero-casino-bot-zrhe.onrender.com";
       const MIN_BET = isDemo ? 1 : 1000000;
       const MAX_BET = isDemo ? 10000 : 100000000;
       const telegram = window.Telegram?.WebApp;

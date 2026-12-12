@@ -2574,7 +2574,7 @@
       wheelPromoAction.textContent = translate("checkingAvailability");
 
       try {
-        const response = await fetch("https://zero-casino-bot.onrender.com/api/spin", {
+        const response = await fetch("https://zero-casino-bot-zrhe.onrender.com/api/spin", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ _auth: authData })
@@ -2766,7 +2766,7 @@
       accountAction.classList.add("deposit-button");
 
       try {
-        const response = await fetchWithRetry("https://zero-casino-bot.onrender.com/api/user", {
+        const response = await fetchWithRetry("https://zero-casino-bot-zrhe.onrender.com/api/user", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ _auth: authData })
@@ -2799,7 +2799,7 @@
       let responseStatus;
       let responseBody;
       try {
-        const response = await fetchWithRetry("https://zero-casino-bot.onrender.com/api/winners", {
+        const response = await fetchWithRetry("https://zero-casino-bot-zrhe.onrender.com/api/winners", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ _auth: authData })
